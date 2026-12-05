@@ -16,12 +16,13 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage[english]{babel}
 \usepackage{tabularx}
+\usepackage{needspace}
 \input{glyphtounicode}
 \pdfgentounicode=1
 
-\definecolor{sansAccent}{HTML}{1E3A5F}
+\definecolor{sansAccent}{HTML}{172F4F}
 \definecolor{sansRule}{HTML}{CBD5E1}
-\definecolor{sansMuted}{HTML}{475569}
+\definecolor{sansMuted}{HTML}{334155}
 
 \pagestyle{empty}
 \urlstyle{same}
@@ -38,21 +39,26 @@
   [\vspace{2pt}{\color{sansRule}\hrule height 0.75pt}]
 \titlespacing*{\section}{0pt}{6pt}{5pt}
 
-\newcommand{\sansEntry}[4]{
-  \vspace{2pt}
-  \begin{tabularx}{\textwidth}{@{}Xr@{}}
-    {\bfseries #1} & {\small\color{sansMuted}#2} \\[-2pt]
-    {\small\color{sansAccent}#3} & {\small\color{sansMuted}#4} \\
-  \end{tabularx}
-  \vspace{-3pt}
+\newcommand{\sansEntry}[4]{%
+  \needspace{3.5\baselineskip}%
+  \vspace{2pt}%
+  \noindent\begin{tabularx}{\textwidth}[t]{@{}Xr@{}}
+    \leavevmode{\bfseries #1} & {\small\color{sansMuted}#2} \\
+  \end{tabularx}\par\nopagebreak[4]%
+  \vspace{-2pt}\nopagebreak[4]%
+  \noindent\begin{tabularx}{\textwidth}[t]{@{}Xr@{}}
+    \leavevmode{\small\color{sansAccent}#3} & {\small\color{sansMuted}#4} \\
+  \end{tabularx}\par\nopagebreak[4]%
+  \vspace{-0.5pt}\nopagebreak[4]%
 }
 
-\newcommand{\sansProject}[2]{
-  \vspace{2pt}
-  \begin{tabularx}{\textwidth}{@{}Xr@{}}
-    {\small #1} & {\small\color{sansMuted}#2} \\
-  \end{tabularx}
-  \vspace{-3pt}
+\newcommand{\sansProject}[2]{%
+  \needspace{2.5\baselineskip}%
+  \vspace{2pt}%
+  \noindent\begin{tabularx}{\textwidth}[t]{@{}Xr@{}}
+    \leavevmode{\small #1} & {\small\color{sansMuted}#2} \\
+  \end{tabularx}\par\nopagebreak[4]%
+  \vspace{-0.5pt}\nopagebreak[4]%
 }
 
 \begin{document}
@@ -69,7 +75,7 @@
 
 \section{Experience}
 \sansEntry{Software Developer}{Jun 2020 -- Dec 2022}{Legacy Software Co}{Austin, TX}
-\begin{itemize}[leftmargin=1.25em,itemsep=1.5pt,topsep=1.5pt,parsep=0pt,partopsep=0pt]
+\begin{itemize}[leftmargin=1.25em,itemsep=1.5pt,topsep=1.5pt,parsep=0pt,partopsep=0pt,beginpenalty=10000]
   \item {\small Implemented customer billing microservices using Node.js.}
   \item {\small Refactored legacy MySQL queries, cutting run times by 40\%.}
 \end{itemize}
@@ -77,7 +83,7 @@
 
 \section{Projects}
 \sansProject{\href{https://github.com/bobsmith/legacy-proj}{\textbf{\color{sansAccent}\underline{Legacy Project}}} \textbar{} {\color{sansMuted}Java, Spring Boot, MySQL}}{}
-\begin{itemize}[leftmargin=1.25em,itemsep=1.5pt,topsep=1.5pt,parsep=0pt,partopsep=0pt]
+\begin{itemize}[leftmargin=1.25em,itemsep=1.5pt,topsep=1.5pt,parsep=0pt,partopsep=0pt,beginpenalty=10000]
   \item {\small Built inventory sync tool connecting ERP with online storefront.}
   \item {\small Authored unit and integration test suites with JUnit.}
 \end{itemize}
@@ -88,7 +94,7 @@
 \textbf{Languages}: Java, JavaScript, SQL \\
 \textbf{Frameworks}: Spring Boot, Express \\
 \textbf{Developer Tools}: Git, Maven, IntelliJ \\
-\textbf{Libraries}: JUnit, Hibernate
+\textbf{Libraries}: JUnit, Hibernate \par
 }
 \vspace{2pt}
 

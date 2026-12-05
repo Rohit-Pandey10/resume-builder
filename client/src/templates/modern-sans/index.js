@@ -90,12 +90,13 @@ export const modernSansTemplate = {
 \\usepackage[hidelinks]{hyperref}
 \\usepackage[english]{babel}
 \\usepackage{tabularx}
+\\usepackage{needspace}
 \\input{glyphtounicode}
 \\pdfgentounicode=1
 
-\\definecolor{sansAccent}{HTML}{1E3A5F}
+\\definecolor{sansAccent}{HTML}{172F4F}
 \\definecolor{sansRule}{HTML}{CBD5E1}
-\\definecolor{sansMuted}{HTML}{475569}
+\\definecolor{sansMuted}{HTML}{334155}
 
 \\pagestyle{empty}
 \\urlstyle{same}
@@ -112,21 +113,26 @@ export const modernSansTemplate = {
   [\\vspace{2pt}{\\color{sansRule}\\hrule height 0.75pt}]
 \\titlespacing*{\\section}{0pt}{6pt}{5pt}
 
-\\newcommand{\\sansEntry}[4]{
-  \\vspace{2pt}
-  \\begin{tabularx}{\\textwidth}{@{}Xr@{}}
-    {\\bfseries #1} & {\\small\\color{sansMuted}#2} \\\\[-2pt]
-    {\\small\\color{sansAccent}#3} & {\\small\\color{sansMuted}#4} \\\\
-  \\end{tabularx}
-  \\vspace{-3pt}
+\\newcommand{\\sansEntry}[4]{%
+  \\needspace{3.5\\baselineskip}%
+  \\vspace{2pt}%
+  \\noindent\\begin{tabularx}{\\textwidth}[t]{@{}Xr@{}}
+    \\leavevmode{\\bfseries #1} & {\\small\\color{sansMuted}#2} \\\\
+  \\end{tabularx}\\par\\nopagebreak[4]%
+  \\vspace{-2pt}\\nopagebreak[4]%
+  \\noindent\\begin{tabularx}{\\textwidth}[t]{@{}Xr@{}}
+    \\leavevmode{\\small\\color{sansAccent}#3} & {\\small\\color{sansMuted}#4} \\\\
+  \\end{tabularx}\\par\\nopagebreak[4]%
+  \\vspace{-0.5pt}\\nopagebreak[4]%
 }
 
-\\newcommand{\\sansProject}[2]{
-  \\vspace{2pt}
-  \\begin{tabularx}{\\textwidth}{@{}Xr@{}}
-    {\\small #1} & {\\small\\color{sansMuted}#2} \\\\
-  \\end{tabularx}
-  \\vspace{-3pt}
+\\newcommand{\\sansProject}[2]{%
+  \\needspace{2.5\\baselineskip}%
+  \\vspace{2pt}%
+  \\noindent\\begin{tabularx}{\\textwidth}[t]{@{}Xr@{}}
+    \\leavevmode{\\small #1} & {\\small\\color{sansMuted}#2} \\\\
+  \\end{tabularx}\\par\\nopagebreak[4]%
+  \\vspace{-0.5pt}\\nopagebreak[4]%
 }
 
 \\begin{document}
@@ -139,7 +145,7 @@ ${contactBlock}\\vspace{5pt}
 
     const renderBullets = (bullets) => {
       if (bullets.length === 0) return '';
-      let out = `\\begin{itemize}[leftmargin=1.25em,itemsep=1.5pt,topsep=1.5pt,parsep=0pt,partopsep=0pt]\n`;
+      let out = `\\begin{itemize}[leftmargin=1.25em,itemsep=1.5pt,topsep=1.5pt,parsep=0pt,partopsep=0pt,beginpenalty=10000]\n`;
       bullets.forEach((b) => {
         out += `  \\item {\\small ${escapeLatex(b)}}\n`;
       });
@@ -203,7 +209,7 @@ ${contactBlock}\\vspace{5pt}
       const lines = validSkills.map(
         (s) => `\\textbf{${escapeLatex(s.category)}}: ${s.items.map(escapeLatex).join(', ')}`
       );
-      out += lines.join(' \\\\\n') + '\n';
+      out += lines.join(' \\\\\n') + ' \\par\n';
       out += `}\n\\vspace{2pt}\n`;
       return out;
     };
