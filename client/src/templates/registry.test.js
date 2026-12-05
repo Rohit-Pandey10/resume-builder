@@ -24,7 +24,8 @@ assert.equal(getTemplate('jake').id, 'jake');
 assert.equal(getTemplate('unknown-id').id, 'jake');
 
 const all = getAllTemplates();
-assert.equal(all.length, 1);
+assert.equal(all.length, 2);
+assert.equal(getTemplate('classic-serif').id, 'classic-serif');
 for (const tpl of all) {
   assert.equal(typeof tpl.id, 'string');
   assert.equal(typeof tpl.name, 'string');

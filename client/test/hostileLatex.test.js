@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { escapeLatex, formatHref, generateLatex } from '../src/utils/latexGenerator.js';
+import { getAllTemplates } from '../src/templates/registry.js';
 
 console.log('🧪 Starting Hostile-Input LaTeX Sanitization Test Suite...\n');
 
@@ -112,31 +113,36 @@ const hostileProfile = {
   ]
 };
 
-const generatedTex = generateLatex(hostileProfile);
+const templates = getAllTemplates();
+for (const tpl of templates) {
+  const generatedTex = generateLatex({ ...hostileProfile, templateId: tpl.id });
 
-// Verify that the document retains valid structural document bounds
-assert.ok(generatedTex.includes('\\begin{document}'));
-assert.ok(generatedTex.endsWith('\\end{document}\n'));
+  // Verify that the document retains valid structural document bounds
+  assert.ok(generatedTex.includes('\\begin{document}'), `${tpl.id} must include \\begin{document}`);
+  assert.ok(generatedTex.endsWith('\\end{document}\n'), `${tpl.id} must end with \\end{document}\\n`);
+  assert.ok(generatedTex.includes('\\input{glyphtounicode}'), `${tpl.id} must include \\input{glyphtounicode}`);
+  assert.ok(generatedTex.includes('\\pdfgentounicode=1'), `${tpl.id} must include \\pdfgentounicode=1`);
 
-// Count occurrences of \end{document} — must be exactly 1 (at the very end)
-const endDocMatches = generatedTex.match(/\\end\{document\}/g);
-assert.equal(endDocMatches?.length, 1, 'There must be strictly ONE \\end{document} tag');
+  // Count occurrences of \end{document} — must be exactly 1 (at the very end)
+  const endDocMatches = generatedTex.match(/\\end\{document\}/g);
+  assert.equal(endDocMatches?.length, 1, `${tpl.id}: There must be strictly ONE \\end{document} tag`);
 
-// Check that no user-injected \input, \write18, or \immediate commands exist in output
-const forbiddenPatterns = [
-  /\\input\{(?!\s*glyphtounicode)/, // only \input{glyphtounicode} from standard header allowed
-  /\\write18/,
-  /\\immediate/,
-  /javascript:/,
-];
+  // Check that no user-injected \input, \write18, or \immediate commands exist in output
+  const forbiddenPatterns = [
+    /\\input\{(?!\s*glyphtounicode)/, // only \input{glyphtounicode} from standard header allowed
+    /\\write18/,
+    /\\immediate/,
+    /javascript:/,
+  ];
 
-for (const pattern of forbiddenPatterns) {
-  assert.ok(
-    !pattern.test(generatedTex),
-    `Forbidden executable pattern ${pattern} found in generated LaTeX!`
-  );
+  for (const pattern of forbiddenPatterns) {
+    assert.ok(
+      !pattern.test(generatedTex),
+      `${tpl.id}: Forbidden executable pattern ${pattern} found in generated LaTeX!`
+    );
+  }
+  console.log(`   ✅ [${tpl.id}] Hostile resume profile safely neutralized with zero executable control leaks`);
 }
-console.log('   ✅ Hostile resume profile safely neutralized with zero executable control leaks');
 
 // 3. formatHref robustness on breaker payloads
 console.log('3. Testing formatHref against malicious parameter splitting...');

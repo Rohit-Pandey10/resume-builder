@@ -1,8 +1,9 @@
 import { jakeTemplate } from './jake/index.js';
+import { classicSerifTemplate } from './classic-serif/index.js';
 
 export const DEFAULT_TEMPLATE_ID = 'jake';
 
-const TEMPLATES = [jakeTemplate];
+const TEMPLATES = [jakeTemplate, classicSerifTemplate];
 
 const TEMPLATE_MAP = new Map(TEMPLATES.map((tpl) => [tpl.id, tpl]));
 
