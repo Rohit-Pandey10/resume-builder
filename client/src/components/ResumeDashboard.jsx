@@ -12,6 +12,7 @@ import {
 } from './icons';
 import { Button, Card, IconButton, MenuItem } from './primitives';
 import { completion } from '../utils/completion';
+import { normalizeProfile } from '../utils/bulletHelper';
 
 function relativeUpdatedAt(value) {
   if (!value) return null;
@@ -29,18 +30,30 @@ function relativeUpdatedAt(value) {
  * Live miniature Jake's Resume preview showing the actual candidate data till this point.
  */
 function ResumeMiniPreview({ profile }) {
-  const basics = profile.basics || {};
-  const name = basics.name?.trim() || profile.profileName || 'Untitled Resume';
+  const normalized = useMemo(() => normalizeProfile(profile || {}), [profile]);
+  const basics = normalized?.basics || {};
+  const name = basics.fullName?.trim() || normalized?.profileName || 'Untitled Resume';
   const email = basics.email?.trim();
   const location = basics.location?.trim();
   const contactParts = [location, email].filter(Boolean);
   const contactText = contactParts.length > 0 ? contactParts.join(' · ') : null;
 
-  // Extract first populated section safely
-  const firstExp = Array.isArray(profile.experience) ? profile.experience.find((e) => e && (e.company || e.role)) : null;
-  const firstEdu = Array.isArray(profile.education) ? profile.education.find((e) => e && (e.school || e.degree)) : null;
-  const firstProj = Array.isArray(profile.projects) ? profile.projects.find((p) => p && p.name) : null;
-  const firstSkill = Array.isArray(profile.skills) ? profile.skills.find((s) => s && (s.category || s.items)) : null;
+  const firstExp = normalized?.experienceEnabled !== false
+    ? normalized.experience.find((e) => e && e.enabled !== false && (e.company || e.role))
+    : null;
+  const firstEdu = normalized?.educationEnabled !== false
+    ? normalized.education.find((e) => e && e.enabled !== false && (e.institution || e.degree))
+    : null;
+  const firstProj = normalized?.projectsEnabled !== false
+    ? normalized.projects.find((p) => p && p.enabled !== false && (p.title || (p.techStack && p.techStack.length > 0)))
+    : null;
+  const firstSkill = normalized?.skillsEnabled !== false
+    ? normalized.skills.find((s) => s && s.enabled !== false && (s.category || (s.items && s.items.length > 0)))
+    : null;
+
+  const firstExpBullet = firstExp?.bullets?.find((b) => b && b.enabled !== false && b.text?.trim());
+  const firstProjBullet = firstProj?.bullets?.find((b) => b && b.enabled !== false && b.text?.trim());
+  const hasAnySection = Boolean(firstExp || firstEdu || firstProj || firstSkill);
 
   return (
     <div className="jr-resume-mini-preview" aria-hidden="true">
@@ -57,8 +70,8 @@ function ResumeMiniPreview({ profile }) {
           )}
         </div>
 
-        {/* Section 1 */}
-        {firstExp ? (
+        {/* Experience */}
+        {firstExp && (
           <div className="jr-mini-section">
             <div className="jr-mini-section-title">EXPERIENCE</div>
             <div className="jr-mini-rule" />
@@ -66,44 +79,65 @@ function ResumeMiniPreview({ profile }) {
               <span className="jr-mini-bold">{firstExp.role || firstExp.company}</span>
               <span className="jr-mini-dim">{firstExp.company && firstExp.role ? `| ${firstExp.company}` : ''}</span>
             </div>
-            {firstExp.bullets?.[0]?.text ? (
+            {firstExpBullet ? (
               <div className="jr-mini-bullet">
                 <span className="jr-mini-bullet-dot">•</span>
-                <span className="jr-mini-bullet-text">{firstExp.bullets[0].text}</span>
+                <span className="jr-mini-bullet-text">{firstExpBullet.text}</span>
               </div>
             ) : (
               <div className="jr-mini-lines">
                 <span style={{ width: '92%' }} />
-                <span style={{ width: '68%' }} />
               </div>
             )}
           </div>
-        ) : firstEdu ? (
+        )}
+
+        {/* Education */}
+        {firstEdu && (
           <div className="jr-mini-section">
             <div className="jr-mini-section-title">EDUCATION</div>
             <div className="jr-mini-rule" />
             <div className="jr-mini-entry-head">
-              <span className="jr-mini-bold">{firstEdu.school}</span>
-              <span className="jr-mini-dim">{firstEdu.degree ? `| ${firstEdu.degree}` : ''}</span>
-            </div>
-            <div className="jr-mini-lines">
-              <span style={{ width: '75%' }} />
-              <span style={{ width: '50%' }} />
+              <span className="jr-mini-bold">{firstEdu.institution || firstEdu.degree}</span>
+              <span className="jr-mini-dim">{firstEdu.institution && firstEdu.degree ? `| ${firstEdu.degree}` : ''}</span>
             </div>
           </div>
-        ) : firstProj ? (
+        )}
+
+        {/* Projects */}
+        {firstProj && (
           <div className="jr-mini-section">
             <div className="jr-mini-section-title">PROJECTS</div>
             <div className="jr-mini-rule" />
             <div className="jr-mini-entry-head">
-              <span className="jr-mini-bold">{firstProj.name}</span>
+              <span className="jr-mini-bold">{firstProj.title}</span>
+              {(firstProj.techStack || []).length > 0 && (
+                <span className="jr-mini-dim">| {(firstProj.techStack || []).slice(0, 3).join(', ')}</span>
+              )}
             </div>
-            <div className="jr-mini-lines">
-              <span style={{ width: '80%' }} />
-              <span style={{ width: '60%' }} />
+            {firstProjBullet && (
+              <div className="jr-mini-bullet">
+                <span className="jr-mini-bullet-dot">•</span>
+                <span className="jr-mini-bullet-text">{firstProjBullet.text}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Technical Skills */}
+        {firstSkill && (
+          <div className="jr-mini-section jr-mini-section-secondary">
+            <div className="jr-mini-section-title">TECHNICAL SKILLS</div>
+            <div className="jr-mini-rule" />
+            <div className="jr-mini-entry-head">
+              <span className="jr-mini-bold">{firstSkill.category}:</span>
+              <span className="jr-mini-dim">{(firstSkill.items || []).slice(0, 4).join(', ')}</span>
             </div>
           </div>
-        ) : (
+        )}
+
+        {/* Fallback placeholder when profile has no enabled sections */}
+        {!hasAnySection && (
           <div className="jr-mini-section">
             <div className="jr-mini-section-title">EXPERIENCE</div>
             <div className="jr-mini-rule" />
@@ -114,18 +148,6 @@ function ResumeMiniPreview({ profile }) {
             </div>
           </div>
         )}
-
-        {/* Section 2 (Quiet secondary section) */}
-        <div className="jr-mini-section jr-mini-section-secondary">
-          <div className="jr-mini-section-title">
-            {firstEdu && firstExp ? 'EDUCATION' : firstSkill ? 'TECHNICAL SKILLS' : 'EDUCATION'}
-          </div>
-          <div className="jr-mini-rule" />
-          <div className="jr-mini-lines">
-            <span style={{ width: '80%' }} />
-            <span style={{ width: '55%' }} />
-          </div>
-        </div>
       </div>
     </div>
   );
@@ -236,16 +258,6 @@ function ResumeCard({
                 weight={isFav ? 'fill' : 'regular'}
               />
             </IconButton>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={(event) => {
-                event.stopPropagation();
-                open();
-              }}
-            >
-              Edit
-            </Button>
             <div className="jr-resume-menu-wrap">
               <IconButton
                 title="More actions"
@@ -259,6 +271,16 @@ function ResumeCard({
               </IconButton>
               {isMenuOpen && (
                 <div className="jr-resume-card-menu" role="menu" onClick={(event) => event.stopPropagation()}>
+                  <MenuItem
+                    icon={<FileText size={16} />}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onToggleMenu?.(false);
+                      open();
+                    }}
+                  >
+                    Edit
+                  </MenuItem>
                   <MenuItem
                     icon={<BookmarkSimple size={16} weight={isFav ? 'fill' : 'regular'} />}
                     onClick={(event) => {
@@ -320,7 +342,15 @@ function ResumeCard({
       </div>
 
       {/* Embedded razor progress bar at card bottom edge */}
-      <div className="jr-resume-progress-track" aria-hidden="true">
+      <div
+        className="jr-resume-progress-track"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={summary.percent}
+        aria-label={`Resume completeness: ${summary.filled} of ${summary.total} sections (${summary.percent}%)`}
+        title={`Resume completeness: ${summary.filled}/${summary.total} sections (${summary.percent}%)`}
+      >
         <span
           style={{
             width: `${summary.percent}%`,
