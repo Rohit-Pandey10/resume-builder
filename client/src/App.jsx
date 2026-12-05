@@ -26,7 +26,7 @@ const ImportResumeModal = React.lazy(() => import('./components/ImportResumeModa
 import UndoToastContainer from './components/UndoToast';
 import { ProfileHistoryManager, isDiscreteChange } from './utils/historyHelper';
 import { compileLatexPdf, downloadPdfFile, downloadTexFile, openInOverleaf } from './utils/compilerEngine';
-import { clearCompileCache } from './utils/compileCache';
+import { clearCompileCache, getCachedPdf, hashTex } from './utils/compileCache';
 import { completion } from './utils/completion';
 import {
   GuestStorageError,
@@ -220,6 +220,16 @@ export default function App() {
   const [lastCompiledPdfUrl, setLastCompiledPdfUrl] = useState(null);
   const [compiledTexString, setCompiledTexString] = useState(null);
   const [compilationError, setCompilationError] = useState(null);
+  const [autoCompileError, setAutoCompileError] = useState(null);
+  const [autoCompile, setAutoCompile] = useState(() => {
+    try {
+      return window.localStorage.getItem('jakeresume:autoCompile') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const lastCompileAttemptAtRef = useRef(0);
+  const autoCompiledProfileIdRef = useRef(null);
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [testRenderError, setTestRenderError] = useState(false);
@@ -1006,11 +1016,13 @@ export default function App() {
     downloadPdfFile(lastCompiledPdfUrl, activeProfile?.profileName);
   };
 
-  const handleCompilePdf = useCallback(async () => {
+  const runCompile = useCallback(async ({ manual = false } = {}) => {
     if (isCompiling) return;
+    lastCompileAttemptAtRef.current = Date.now();
     setCompileElapsedSeconds(0);
     setIsCompiling(true);
-    if (window.innerWidth < 1024) {
+    setAutoCompileError(null);
+    if (manual && window.innerWidth < 1024) {
       setMobileTab('preview');
     }
 
@@ -1020,22 +1032,96 @@ export default function App() {
         setLastCompiledPdfUrl(res.url);
         setCompiledTexString(liveTexString);
       }
-      setActiveTab('pdf');
+      if (manual) {
+        setActiveTab('pdf');
+      }
     } catch (err) {
       console.error('Compilation error:', err);
-      setCompilationError({
-        message: err.message,
-        log: err.log || 'Compiler did not return detailed error logs.',
-        isTimeout: Boolean(err.isTimeout || err.status === 504),
-      });
-      setShowErrorModal(true);
-      // Suppress error toast: modal already displays full error and options
+      if (manual) {
+        setCompilationError({
+          message: err.message,
+          log: err.log || 'Compiler did not return detailed error logs.',
+          isTimeout: Boolean(err.isTimeout || err.status === 504),
+        });
+        setShowErrorModal(true);
+      } else {
+        setAutoCompileError('Auto-compile failed');
+      }
     } finally {
       setIsCompiling(false);
     }
   }, [isCompiling, liveTexString, activeProfile]);
 
+  const handleCompilePdf = useCallback(() => {
+    return runCompile({ manual: true });
+  }, [runCompile]);
+
+  const toggleAutoCompile = useCallback(() => {
+    setAutoCompile((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('jakeresume:autoCompile', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
   const isPdfOutOfDate = Boolean(lastCompiledPdfUrl && compiledTexString !== liveTexString);
+
+  // Auto-compile on editor open (if no cached PDF) and after edits (5s idle, 15s min gap)
+  useEffect(() => {
+    if (route.name !== 'edit' || !activeProfile?._id || !autoCompile || isCompiling) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    const scheduleCompile = async () => {
+      const isInitialForProfile = autoCompiledProfileIdRef.current !== activeProfile._id;
+
+      if (isInitialForProfile) {
+        autoCompiledProfileIdRef.current = activeProfile._id;
+        try {
+          const texHash = await hashTex(liveTexString);
+          if (cancelled) return null;
+          const cached = getCachedPdf(texHash);
+          if (cached?.url) {
+            setLastCompiledPdfUrl(cached.url);
+            setCompiledTexString(liveTexString);
+            setAutoCompileError(null);
+            return null;
+          }
+        } catch {
+          // proceed to compile
+        }
+        const elapsed = Date.now() - lastCompileAttemptAtRef.current;
+        const delay = elapsed >= 15000 ? 0 : 15000 - elapsed;
+        return window.setTimeout(() => {
+          if (!cancelled) runCompile({ manual: false });
+        }, delay);
+      }
+
+      if (compiledTexString === liveTexString) return null;
+
+      const elapsed = Date.now() - lastCompileAttemptAtRef.current;
+      const delay = Math.max(5000, 15000 - elapsed);
+      return window.setTimeout(() => {
+        if (!cancelled) runCompile({ manual: false });
+      }, delay);
+    };
+
+    let timerId = null;
+    scheduleCompile().then((id) => {
+      timerId = id;
+    });
+
+    return () => {
+      cancelled = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [route.name, activeProfile?._id, autoCompile, isCompiling, liveTexString, compiledTexString, runCompile]);
 
   const handleEditorNext = useCallback(() => {
     if (nextSectionKey) {
@@ -1546,16 +1632,45 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Status wrap: caption status (ink-500) + Out of Date badge + Page Budget gauge (wraps below 520px) */}
+                {/* Status wrap: auto-compile switch + caption status + Out of Date badge + Page Budget gauge */}
                 <div className="jr-preview-status-wrap flex items-center gap-1.5 sm:gap-2">
-                  <span className="jr-preview-status-caption text-xs" style={{ color: 'var(--ink-500)' }}>
-                    {!lastCompiledPdfUrl
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={autoCompile}
+                    onClick={toggleAutoCompile}
+                    className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium cursor-pointer select-none px-1.5 py-0.5 rounded hover:bg-[var(--surface-sunken)] transition-colors"
+                    style={{ color: 'var(--ink-700)' }}
+                    title="Automatically compile PDF after edits (5s idle, 15s min gap)"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="relative inline-flex h-4 w-7 flex-shrink-0 items-center rounded-full transition-colors duration-150"
+                      style={{
+                        backgroundColor: autoCompile ? 'var(--accent)' : 'var(--border-strong)',
+                      }}
+                    >
+                      <span
+                        className="inline-block h-3 w-3 transform rounded-full bg-white shadow-sm transition-transform duration-150"
+                        style={{
+                          transform: autoCompile ? 'translateX(14px)' : 'translateX(2px)',
+                        }}
+                      />
+                    </span>
+                    <span>Auto-compile</span>
+                  </button>
+                  <span className="jr-preview-status-caption text-xs" style={{ color: autoCompileError ? 'var(--accent-ink)' : 'var(--ink-500)' }}>
+                    {isCompiling && lastCompiledPdfUrl
+                      ? 'Updating...'
+                      : autoCompileError
+                      ? autoCompileError
+                      : !lastCompiledPdfUrl
                       ? 'Not compiled yet'
                       : isPdfOutOfDate
                       ? 'Out of date: compile to refresh'
                       : 'Up to date'}
                   </span>
-                  {isPdfOutOfDate && (
+                  {isPdfOutOfDate && !isCompiling && (
                     <span
                       className="jr-badge jr-badge-warning px-2 py-0.5 rounded border text-[10px] sm:text-[11px] font-medium whitespace-nowrap"
                     >
