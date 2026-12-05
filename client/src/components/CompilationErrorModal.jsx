@@ -139,7 +139,7 @@ export default function CompilationErrorModal({
               </Button>
 
               <Button
-                variant="primary"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   onOpenOverleaf();

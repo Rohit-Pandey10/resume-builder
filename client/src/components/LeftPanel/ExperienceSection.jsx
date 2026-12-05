@@ -145,10 +145,12 @@ export default function ExperienceSection({ experience = [], onChange, onNotify,
             Work history, internships, and key accomplishments.
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={handleAddJob}>
-          <Plus size={14} strokeWidth={1.5} />
-          <span>Add experience</span>
-        </Button>
+        {experience.length > 0 && (
+          <Button variant="secondary" size="sm" onClick={handleAddJob}>
+            <Plus size={14} strokeWidth={1.5} />
+            <span>Add experience</span>
+          </Button>
+        )}
       </div>
 
       {/* Entries List */}

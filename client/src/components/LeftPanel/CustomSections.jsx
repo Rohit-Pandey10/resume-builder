@@ -204,10 +204,12 @@ export default function CustomSections({ customSections = [], onChange, onNotify
             Certifications, awards, publications, and leadership activities.
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => setShowAddModal(true)}>
-          <Plus size={14} strokeWidth={1.5} />
-          <span>Add section</span>
-        </Button>
+        {customSections.length > 0 && (
+          <Button variant="secondary" size="sm" onClick={() => setShowAddModal(true)}>
+            <Plus size={14} strokeWidth={1.5} />
+            <span>Add section</span>
+          </Button>
+        )}
       </div>
 
       {/* Sections List */}

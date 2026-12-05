@@ -133,10 +133,12 @@ export default function SkillsSection({ skills = [], onChange, onDeleteAction })
             Languages, frameworks, developer tools, and libraries.
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => setShowAddCategory(true)}>
-          <Plus size={14} strokeWidth={1.5} />
-          <span>Add category</span>
-        </Button>
+        {categories.length > 0 && (
+          <Button variant="secondary" size="sm" onClick={() => setShowAddCategory(true)}>
+            <Plus size={14} strokeWidth={1.5} />
+            <span>Add category</span>
+          </Button>
+        )}
       </div>
 
       {/* Categories List */}

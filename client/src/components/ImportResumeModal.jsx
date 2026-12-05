@@ -13,6 +13,34 @@ import {
 } from './icons';
 import { Button, IconButton } from './primitives';
 import { AI_EXTRACTION_PROMPT } from '../utils/aiPromptTemplate';
+
+function formatPromptForDisplay(raw) {
+  const schemaMarker = '\nSCHEMA ';
+  const schemaIdx = raw.indexOf(schemaMarker);
+  const prose = schemaIdx === -1 ? raw : raw.slice(0, schemaIdx);
+  const schema = schemaIdx === -1 ? '' : raw.slice(schemaIdx);
+
+  const formattedProse = prose
+    .split(/\n\n+/)
+    .map((block) => {
+      const lines = block.split('\n');
+      const out = [];
+      for (const line of lines) {
+        const trimmed = line.trim();
+        const isHeading = /^[A-Z][A-Z0-9\s()-]+$/.test(trimmed);
+        const isListStart = /^\s*(?:-|\d+\.)\s/.test(line);
+        if (out.length === 0 || isHeading || isListStart || /^[A-Z][A-Z0-9\s()-]+$/.test(out[out.length - 1].trim())) {
+          out.push(line);
+        } else {
+          out[out.length - 1] = `${out[out.length - 1]} ${trimmed}`;
+        }
+      }
+      return out.join('\n');
+    })
+    .join('\n\n');
+
+  return formattedProse + schema;
+}
 import { parseImportedResume } from '../utils/jsonImporter';
 
 export default function ImportResumeModal({ isOpen, onClose, onImport }) {
@@ -253,10 +281,10 @@ export default function ImportResumeModal({ isOpen, onClose, onImport }) {
                 </div>
                 <pre
                   tabIndex="0"
-                  className="p-3 text-[11px] font-mono overflow-x-auto max-h-52 leading-relaxed select-all m-0"
+                  className="p-3 text-[11px] font-mono whitespace-pre-wrap break-words overflow-y-auto overflow-x-hidden max-h-52 leading-relaxed select-all m-0"
                   style={{ color: 'var(--ink-600)' }}
                 >
-                  {AI_EXTRACTION_PROMPT}
+                  {formatPromptForDisplay(AI_EXTRACTION_PROMPT)}
                 </pre>
               </div>
             </div>

@@ -535,7 +535,7 @@
 .jr-bento-card {
   display: flex !important;
   flex-direction: column !important;
-  justify-content: space-between !important;
+  justify-content: flex-start !important;
   padding: 24px !important;
   background: #FFFFFF !important;
   border: 1px solid var(--border) !important;
@@ -601,6 +601,7 @@
 
 /* Bento Tile 1 Preview: Monospace Code Slice */
 .jr-bento-code-preview {
+  margin-top: auto;
   padding: 12px 14px;
   background: #1B2236;
   border-radius: 8px;
@@ -625,6 +626,7 @@
 
 /* Bento Tile 2 Preview: Meter Preview */
 .jr-bento-meter-preview {
+  margin-top: auto;
   padding: 12px 14px;
   background: #FAF8F5;
   border: 1px solid var(--border);
@@ -677,6 +679,7 @@
 
 /* Bento Tile 3 Preview: Export Pills */
 .jr-bento-pills-preview {
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 8px;

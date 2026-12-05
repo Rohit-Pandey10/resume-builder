@@ -168,10 +168,12 @@ export default function ProjectsSection({ projects = [], onChange, onNotify, onD
             Technical projects, open-source work, and applications.
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={handleAddProject}>
-          <Plus size={14} strokeWidth={1.5} />
-          <span>Add project</span>
-        </Button>
+        {projects.length > 0 && (
+          <Button variant="secondary" size="sm" onClick={handleAddProject}>
+            <Plus size={14} strokeWidth={1.5} />
+            <span>Add project</span>
+          </Button>
+        )}
       </div>
 
       {/* Projects List */}
@@ -284,7 +286,7 @@ export default function ProjectsSection({ projects = [], onChange, onNotify, onD
                 {/* Expanded Edit Form */}
                 {isExpanded && (
                   <div className="p-3 space-y-3" style={{ backgroundColor: 'var(--surface)' }}>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-3">
                       <Field label="Project title">
                         <Input
                           value={proj.title || ''}

@@ -1465,10 +1465,9 @@ export default function App() {
             }`}
           >
             <div className="jr-editor-form-inner">
-              <div className="jr-editor-heading">
-                <h1 id="editor-title" tabIndex="-1">Build your resume</h1>
-                <span className="sr-only">{completionSummary.filled} of {completionSummary.total} sections complete.</span>
-              </div>
+              <h1 id="editor-title" tabIndex="-1" className="sr-only">
+                Build your resume — {completionSummary.filled} of {completionSummary.total} sections complete.
+              </h1>
               <EditorStepper
                 order={currentSectionOrder}
                 activeSection={activeSection}
@@ -1481,27 +1480,27 @@ export default function App() {
                 </EditorSectionCard>
               )}
               {activeSection === 'education' && (
-                <EditorSectionCard sectionKey="education" title={sectionLabels.education} caption={sectionDescriptions.education} enabled={activeProfile?.educationEnabled !== false} onToggle={() => handleToggleSectionEnabled('education')} onAdd={() => addSectionEntry('education')} addLabel={addLabels.education} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
+                <EditorSectionCard sectionKey="education" title={sectionLabels.education} caption={sectionDescriptions.education} enabled={activeProfile?.educationEnabled !== false} onToggle={() => handleToggleSectionEnabled('education')} onAdd={(activeProfile?.education?.length || 0) > 0 ? () => addSectionEntry('education') : undefined} addLabel={addLabels.education} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
                   <EducationSection education={activeProfile?.education} onChange={(data) => updateSection('education', data)} onNotify={showNotification} onDeleteAction={showUndoToast} />
                 </EditorSectionCard>
               )}
               {activeSection === 'experience' && (
-                <EditorSectionCard sectionKey="experience" title={sectionLabels.experience} caption={sectionDescriptions.experience} enabled={activeProfile?.experienceEnabled !== false} onToggle={() => handleToggleSectionEnabled('experience')} onAdd={() => addSectionEntry('experience')} addLabel={addLabels.experience} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
+                <EditorSectionCard sectionKey="experience" title={sectionLabels.experience} caption={sectionDescriptions.experience} enabled={activeProfile?.experienceEnabled !== false} onToggle={() => handleToggleSectionEnabled('experience')} onAdd={(activeProfile?.experience?.length || 0) > 0 ? () => addSectionEntry('experience') : undefined} addLabel={addLabels.experience} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
                   <ExperienceSection experience={activeProfile?.experience} onChange={(data) => updateSection('experience', data)} onNotify={showNotification} onDeleteAction={showUndoToast} />
                 </EditorSectionCard>
               )}
               {activeSection === 'projects' && (
-                <EditorSectionCard sectionKey="projects" title={sectionLabels.projects} caption={sectionDescriptions.projects} enabled={activeProfile?.projectsEnabled !== false} onToggle={() => handleToggleSectionEnabled('projects')} onAdd={() => addSectionEntry('projects')} addLabel={addLabels.projects} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
+                <EditorSectionCard sectionKey="projects" title={sectionLabels.projects} caption={sectionDescriptions.projects} enabled={activeProfile?.projectsEnabled !== false} onToggle={() => handleToggleSectionEnabled('projects')} onAdd={(activeProfile?.projects?.length || 0) > 0 ? () => addSectionEntry('projects') : undefined} addLabel={addLabels.projects} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
                   <ProjectsSection projects={activeProfile?.projects} onChange={(data) => updateSection('projects', data)} onNotify={showNotification} onDeleteAction={showUndoToast} />
                 </EditorSectionCard>
               )}
               {activeSection === 'skills' && (
-                <EditorSectionCard sectionKey="skills" title={sectionLabels.skills} caption={sectionDescriptions.skills} enabled={activeProfile?.skillsEnabled !== false} onToggle={() => handleToggleSectionEnabled('skills')} onAdd={() => addSectionEntry('skills')} addLabel={addLabels.skills} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
+                <EditorSectionCard sectionKey="skills" title={sectionLabels.skills} caption={sectionDescriptions.skills} enabled={activeProfile?.skillsEnabled !== false} onToggle={() => handleToggleSectionEnabled('skills')} onAdd={(activeProfile?.skills?.length || 0) > 0 ? () => addSectionEntry('skills') : undefined} addLabel={addLabels.skills} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
                   <SkillsSection skills={activeProfile?.skills} onChange={(data) => updateSection('skills', data)} onDeleteAction={showUndoToast} />
                 </EditorSectionCard>
               )}
               {activeSection === 'customSections' && (
-                <EditorSectionCard sectionKey="customSections" title={sectionLabels.customSections} caption={sectionDescriptions.customSections} enabled={activeProfile?.customSectionsEnabled !== false} onToggle={() => handleToggleSectionEnabled('customSections')} onAdd={() => addSectionEntry('customSections')} addLabel={addLabels.customSections} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
+                <EditorSectionCard sectionKey="customSections" title={sectionLabels.customSections} caption={sectionDescriptions.customSections} enabled={activeProfile?.customSectionsEnabled !== false} onToggle={() => handleToggleSectionEnabled('customSections')} onAdd={(activeProfile?.customSections?.length || 0) > 0 ? () => addSectionEntry('customSections') : undefined} addLabel={addLabels.customSections} nextLabel={nextStepLabel} onNext={handleEditorNext} isLast={!nextSectionKey}>
                   <CustomSections customSections={activeProfile?.customSections} onChange={(data) => updateSection('customSections', data)} onNotify={showNotification} onDeleteAction={showUndoToast} />
                 </EditorSectionCard>
               )}

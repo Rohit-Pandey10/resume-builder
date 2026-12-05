@@ -252,7 +252,7 @@ export default function AuthModal({
         <section className="jr-landing-hero" aria-labelledby="landing-title">
           <div className="jr-landing-copy">
             <h1 id="landing-title" tabIndex="-1">
-              <span className="jr-headline-line">Build a resume</span>
+              <span className="jr-headline-line">Build a resume{' '}</span>
               <span className="jr-headline-line">that <span className="jr-headline-highlight">gets noticed<Swoosh /></span></span>
             </h1>
             <p className="jr-landing-lede">

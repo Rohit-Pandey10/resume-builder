@@ -94,10 +94,12 @@ export default function EducationSection({ education = [], onChange, onNotify, o
             Degrees, schools, coursework, and graduation dates.
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={handleAdd}>
-          <Plus size={14} strokeWidth={1.5} />
-          <span>Add education</span>
-        </Button>
+        {education.length > 0 && (
+          <Button variant="secondary" size="sm" onClick={handleAdd}>
+            <Plus size={14} strokeWidth={1.5} />
+            <span>Add education</span>
+          </Button>
+        )}
       </div>
 
       {/* Entries List */}
@@ -204,21 +206,25 @@ export default function EducationSection({ education = [], onChange, onNotify, o
                 {isExpanded && (
                   <div className="p-3 space-y-3 bg-white">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <Field label="Institution">
-                        <Input
-                          value={edu.institution || ''}
-                          onChange={(e) => handleUpdate(idx, 'institution', e.target.value)}
-                          placeholder="State University"
-                        />
-                      </Field>
+                      <div className="sm:col-span-2">
+                        <Field label="Institution">
+                          <Input
+                            value={edu.institution || ''}
+                            onChange={(e) => handleUpdate(idx, 'institution', e.target.value)}
+                            placeholder="State University"
+                          />
+                        </Field>
+                      </div>
 
-                      <Field label="Degree / Major">
-                        <Input
-                          value={edu.degree || ''}
-                          onChange={(e) => handleUpdate(idx, 'degree', e.target.value)}
-                          placeholder="B.S. in Computer Science"
-                        />
-                      </Field>
+                      <div className="sm:col-span-2">
+                        <Field label="Degree / Major">
+                          <Input
+                            value={edu.degree || ''}
+                            onChange={(e) => handleUpdate(idx, 'degree', e.target.value)}
+                            placeholder="B.S. in Computer Science"
+                          />
+                        </Field>
+                      </div>
 
                       <Field label="Location">
                         <Input
