@@ -1,4 +1,5 @@
 import { sanitizeUrl } from './urlHelper.js';
+import { resolveTemplateId } from '../templates/registry.js';
 
 /**
  * Normalizes bullet arrays into [{ text: string, enabled: boolean }]
@@ -43,6 +44,7 @@ export function normalizeProfile(profile) {
   return {
     ...profile,
     profileName: profile.profileName || 'Untitled Resume',
+    templateId: resolveTemplateId(profile.templateId),
     isFavorite: Boolean(profile.isFavorite),
     sectionOrder: sanitizeSectionOrder(profile.sectionOrder),
     educationEnabled: profile.educationEnabled !== false,
@@ -122,6 +124,7 @@ export function serializeProfile(profile) {
 
   return {
     ...profile,
+    templateId: resolveTemplateId(profile.templateId),
     sectionOrder: sanitizeSectionOrder(profile.sectionOrder),
     experience: (profile.experience || []).map((exp) => ({
       ...exp,

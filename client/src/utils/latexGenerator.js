@@ -11,5 +11,5 @@ export { escapeLatex, formatHref };
  */
 export function generateLatex(profile) {
   if (!profile) return '% No profile data provided';
-  return getTemplate('jake').generate(profile);
+  return getTemplate(profile?.templateId).generate(profile);
 }

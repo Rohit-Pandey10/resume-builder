@@ -1,4 +1,5 @@
 import { normalizeProfile } from './bulletHelper.js';
+import { DEFAULT_TEMPLATE_ID } from '../templates/registry.js';
 
 export const STARTER_PROFILE_NAME = 'SWE Intern - General';
 
@@ -6,6 +7,7 @@ export function createStarterProfile(email, id) {
   return normalizeProfile({
     _id: id,
     profileName: STARTER_PROFILE_NAME,
+    templateId: DEFAULT_TEMPLATE_ID,
     basics: {
       fullName: 'Jake Example',
       email,

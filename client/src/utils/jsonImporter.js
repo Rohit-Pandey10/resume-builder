@@ -86,6 +86,7 @@ export function parseImportedResume(rawText) {
 
   const structuredProfile = {
     profileName: finalProfileName,
+    templateId: typeof parsed.templateId === 'string' ? parsed.templateId : undefined,
     basics: {
       fullName: String(rawBasics.fullName || ''),
       email: String(rawBasics.email || ''),
