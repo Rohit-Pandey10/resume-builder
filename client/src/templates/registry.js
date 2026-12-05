@@ -1,10 +1,16 @@
 import { jakeTemplate } from './jake/index.js';
 import { classicSerifTemplate } from './classic-serif/index.js';
 import { modernSansTemplate } from './modern-sans/index.js';
+import { compactDenseTemplate } from './compact-dense/index.js';
 
 export const DEFAULT_TEMPLATE_ID = 'jake';
 
-const TEMPLATES = [jakeTemplate, classicSerifTemplate, modernSansTemplate];
+const TEMPLATES = [
+  jakeTemplate,
+  classicSerifTemplate,
+  modernSansTemplate,
+  compactDenseTemplate,
+];
 
 const TEMPLATE_MAP = new Map(TEMPLATES.map((tpl) => [tpl.id, tpl]));
 

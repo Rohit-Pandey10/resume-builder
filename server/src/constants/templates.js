@@ -1,6 +1,11 @@
 export const DEFAULT_TEMPLATE_ID = 'jake';
 
-export const ALLOWED_TEMPLATE_IDS = ['jake', 'classic-serif', 'modern-sans'];
+export const ALLOWED_TEMPLATE_IDS = [
+  'jake',
+  'classic-serif',
+  'modern-sans',
+  'compact-dense',
+];
 
 const ALLOWED_SET = new Set(ALLOWED_TEMPLATE_IDS);
 

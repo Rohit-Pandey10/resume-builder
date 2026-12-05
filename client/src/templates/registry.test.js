@@ -24,9 +24,10 @@ assert.equal(getTemplate('jake').id, 'jake');
 assert.equal(getTemplate('unknown-id').id, 'jake');
 
 const all = getAllTemplates();
-assert.equal(all.length, 3);
-assert.equal(getTemplate('modern-sans').id, 'modern-sans');
+assert.equal(all.length, 4);
 assert.equal(getTemplate('classic-serif').id, 'classic-serif');
+assert.equal(getTemplate('modern-sans').id, 'modern-sans');
+assert.equal(getTemplate('compact-dense').id, 'compact-dense');
 for (const tpl of all) {
   assert.equal(typeof tpl.id, 'string');
   assert.equal(typeof tpl.name, 'string');
