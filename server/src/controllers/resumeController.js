@@ -1,4 +1,5 @@
 import ResumeProfile from '../models/ResumeProfile.js';
+import { sanitizeTemplateId } from '../constants/templates.js';
 
 export const DEFAULT_SECTION_ORDER = ['education', 'experience', 'projects', 'skills', 'customSections'];
 
@@ -68,6 +69,7 @@ export const createResume = async (req, res, next) => {
 
     const {
       profileName,
+      templateId,
       basics,
       education,
       educationEnabled,
@@ -86,6 +88,7 @@ export const createResume = async (req, res, next) => {
     const newResume = await ResumeProfile.create({
       userId: req.user._id,
       profileName: (typeof profileName === 'string' && profileName.trim()) ? profileName.trim() : 'New Resume Profile',
+      templateId: sanitizeTemplateId(templateId),
       isFavorite: Boolean(isFavorite),
       basics: (basics && typeof basics === 'object') ? basics : {},
       education: Array.isArray(education) ? education : [],
@@ -128,6 +131,7 @@ export const updateResume = async (req, res, next) => {
 
     const {
       profileName,
+      templateId,
       basics,
       education,
       educationEnabled,
@@ -145,6 +149,7 @@ export const updateResume = async (req, res, next) => {
 
     // Strict whitelisting prevents mass assignment of userId, _id, or createdAt
     if (profileName !== undefined) resume.profileName = String(profileName).trim();
+    if (templateId !== undefined) resume.templateId = sanitizeTemplateId(templateId);
     if (isFavorite !== undefined) resume.isFavorite = Boolean(isFavorite);
     if (basics !== undefined && typeof basics === 'object') resume.basics = basics;
     if (education !== undefined && Array.isArray(education)) resume.education = education;

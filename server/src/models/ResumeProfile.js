@@ -72,6 +72,11 @@ const resumeProfileSchema = new mongoose.Schema(
       trim: true,
       default: 'Default Profile'
     },
+    templateId: {
+      type: String,
+      trim: true,
+      default: 'jake'
+    },
     basics: {
       fullName: { type: String, default: '' },
       email: { type: String, default: '' },
