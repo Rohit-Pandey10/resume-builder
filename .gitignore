@@ -27,6 +27,8 @@ docs/design/landing-source.png
 qa-*.png
 landing-*.png
 editor-*.png
+review/*.png
+review/*.webp
 .codex/
 *.docx
 
