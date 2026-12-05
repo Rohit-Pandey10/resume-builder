@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T14:47:21.719Z",
+  "generatedAt": "2026-12-05T15:50:25.417Z",
   "totalFiles": 25,
-  "totalBytes": 4151223,
+  "totalBytes": 4182254,
   "screenshots": [
     {
       "filename": "landing-hero.png",
@@ -144,7 +144,7 @@
       "description": "Compiled Jake's Resume (jake) PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/jake/index.js",
-      "capturedAt": "2026-12-05T14:25:58.277Z",
+      "capturedAt": "2026-12-05T15:47:16.348Z",
       "sizeBytes": 206349
     },
     {
@@ -152,56 +152,56 @@
       "description": "Compiled Palatino Classic (classic-serif) PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/classic-serif/index.js",
-      "capturedAt": "2026-12-05T14:28:24.663Z",
-      "sizeBytes": 244181
+      "capturedAt": "2026-12-05T15:48:05.765Z",
+      "sizeBytes": 243424
     },
     {
       "filename": "resume-modern-sans-page1.png",
       "description": "Compiled Modern Sans (modern-sans) PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/modern-sans/index.js",
-      "capturedAt": "2026-12-05T14:28:52.532Z",
-      "sizeBytes": 239531
+      "capturedAt": "2026-12-05T15:48:57.125Z",
+      "sizeBytes": 238429
     },
     {
       "filename": "resume-compact-dense-page1.png",
       "description": "Compiled Executive Compact (compact-dense) PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/compact-dense/index.js",
-      "capturedAt": "2026-12-05T14:45:16.645Z",
-      "sizeBytes": 187446
+      "capturedAt": "2026-12-05T15:49:49.649Z",
+      "sizeBytes": 189514
     },
     {
       "filename": "resume-jake-dense-page1.png",
       "description": "Compiled Jake's Resume (jake) dense resume PDF page 1 (1 page(s))",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/jake/index.js",
-      "capturedAt": "2026-12-05T14:45:45.660Z",
+      "capturedAt": "2026-12-05T15:47:39.402Z",
       "sizeBytes": 251465
     },
     {
       "filename": "resume-classic-serif-dense-page1.png",
-      "description": "Compiled Palatino Classic (classic-serif) dense resume PDF page 1 (2 page(s))",
+      "description": "Compiled Palatino Classic (classic-serif) dense resume PDF page 1 (1 page(s))",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/classic-serif/index.js",
-      "capturedAt": "2026-12-05T14:46:17.060Z",
-      "sizeBytes": 273222
+      "capturedAt": "2026-12-05T15:48:32.514Z",
+      "sizeBytes": 295556
     },
     {
       "filename": "resume-modern-sans-dense-page1.png",
-      "description": "Compiled Modern Sans (modern-sans) dense resume PDF page 1 (2 page(s))",
+      "description": "Compiled Modern Sans (modern-sans) dense resume PDF page 1 (1 page(s))",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/modern-sans/index.js",
-      "capturedAt": "2026-12-05T14:46:44.804Z",
-      "sizeBytes": 282309
+      "capturedAt": "2026-12-05T15:49:22.594Z",
+      "sizeBytes": 288495
     },
     {
       "filename": "resume-compact-dense-dense-page1.png",
       "description": "Compiled Executive Compact (compact-dense) dense resume PDF page 1 (1 page(s))",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/compact-dense/index.js",
-      "capturedAt": "2026-12-05T14:47:15.216Z",
-      "sizeBytes": 225269
+      "capturedAt": "2026-12-05T15:50:16.719Z",
+      "sizeBytes": 227571
     }
   ]
 }
