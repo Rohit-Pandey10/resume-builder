@@ -11,10 +11,11 @@
     "start": "node src/server.js",
     "dev": "node src/server.js",
     "build": "node --check src/server.js",
-    "test": "node test/verify_milestone1.js && node test/verify_google_auth.js && node test/verify_backend_hardening.js",
+    "test": "node test/verify_milestone1.js && node test/verify_google_auth.js && node test/verify_backend_hardening.js && node test/verify_tar_compile.js",
     "test:milestone1": "node test/verify_milestone1.js",
     "test:google-auth": "node test/verify_google_auth.js",
     "test:backend-hardening": "node test/verify_backend_hardening.js",
+    "test:tar-compile": "node test/verify_tar_compile.js",
     "test:google-browser-server": "node test/google_test_server.js"
   },
   "dependencies": {

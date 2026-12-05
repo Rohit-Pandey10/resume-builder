@@ -284,8 +284,8 @@ async function runTests() {
     assert.equal(noneAlgRes.status, 401);
     console.log('   ✅ Unsigned / none algorithm token rejected');
 
-    // 11. Upstream HTML error stripping on compile endpoint
-    console.log('11. Testing compile error HTML stripping...');
+    // 11. Upstream HTML error stripping & 4 KB log truncation on compile endpoint
+    console.log('11. Testing compile error HTML stripping, log truncation, and 200 KB cap...');
     const compileHtmlErrRes = await fetch(`${BASE_URL}/api/compile`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -295,6 +295,26 @@ async function runTests() {
     const compileHtmlJson = await compileHtmlErrRes.json();
     assert.ok(!compileHtmlJson.error.includes('<html>'), 'Upstream HTML must never be echoed');
     assert.ok(!compileHtmlJson.error.includes('<body>'), 'Upstream HTML must never be echoed');
+
+    const compileLongLogRes = await fetch(`${BASE_URL}/api/compile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tex: 'trigger_long_log_error' })
+    });
+    assert.equal(compileLongLogRes.status, 400);
+    const compileLongLogJson = await compileLongLogRes.json();
+    assert.ok(compileLongLogJson.error.length <= 4096, 'Compiler error log must be truncated to <= 4096 chars');
+    assert.ok(compileLongLogJson.error.includes('! Undefined control sequence.'), 'Truncated log must preserve tail error message');
+
+    const oversizedTex = `% ${'x'.repeat(205 * 1024)}`;
+    const oversizedCompileRes = await fetch(`${BASE_URL}/api/compile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tex: oversizedTex })
+    });
+    assert.equal(oversizedCompileRes.status, 413);
+    const oversizedCompileJson = await oversizedCompileRes.json();
+    assert.ok(oversizedCompileJson.error.includes('200 KB'), 'Oversized tex error must mention 200 KB limit');
     // 12. Unreachable DB returns 503 JSON without hanging; compile still works
     console.log('12. Testing DB down: returns 503 JSON without hanging; compile stays alive...');
     mongoose.connection.readyState = 0; // Simulate DB disconnection
