@@ -316,6 +316,10 @@ const parsedProto = parseImportedResume(protoAttackJson);
 assert.strictEqual(Object.prototype.isAdmin, undefined, 'Prototype pollution must not succeed');
 assert.strictEqual(Object.prototype.pollutes, undefined, 'Prototype pollution must not succeed');
 assert.strictEqual(parsedProto.basics.fullName, 'Safe User');
+assert.strictEqual(parsedProto.templateId, 'jake', 'Missing templateId must default to jake');
+
+const unknownTplImport = parseImportedResume(JSON.stringify({ templateId: 'unknown-tpl', basics: { fullName: 'Test' } }));
+assert.strictEqual(unknownTplImport.templateId, 'jake', 'Unknown imported templateId must fall back to jake');
 
 // Non-object roots (array root, number root, string root)
 assert.throws(() => parseImportedResume('[{"basics": {"fullName": "Bad"}}]'), /not a valid resume JSON object/);

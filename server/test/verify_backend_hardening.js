@@ -373,6 +373,38 @@ async function runTests() {
     });
     console.log('   ✅ Section order safely sanitized with duplicates/unknowns stripped');
 
+    // 15. templateId validation & 'jake' fallback on create & update
+    console.log('15. Testing templateId whitelist and jake fallback on create and update...');
+    const createUnknownTplRes = await fetch(`${BASE_URL}/api/resumes`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${tokenB}`
+      },
+      body: JSON.stringify({
+        profileName: 'Unknown Template Resume',
+        templateId: 'not-a-real-template'
+      })
+    });
+    assert.equal(createUnknownTplRes.status, 201);
+    const createUnknownTplJson = await createUnknownTplRes.json();
+    assert.equal(createUnknownTplJson.data.templateId, 'jake', 'Unknown templateId on create must fall back to jake');
+
+    const updateUnknownTplRes = await fetch(`${BASE_URL}/api/resumes/${createUnknownTplJson.data._id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${tokenB}`
+      },
+      body: JSON.stringify({
+        templateId: 'bogus-template-id'
+      })
+    });
+    assert.equal(updateUnknownTplRes.status, 200);
+    const updateUnknownTplJson = await updateUnknownTplRes.json();
+    assert.equal(updateUnknownTplJson.data.templateId, 'jake', 'Unknown templateId on update must fall back to jake');
+    console.log('   ✅ Server templateId validation and jake fallback passed');
+
     console.log('\n========================================');
     console.log('🎉 ALL BACKEND HARDENING TESTS PASSED!');
     console.log('========================================');
