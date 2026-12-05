@@ -1573,7 +1573,7 @@
 }
 .jr-mobile-step-chip.is-active {
   background: var(--ink-900);
-  color: var(--paper-50);
+  color: var(--surface);
   border-color: var(--ink-900);
   box-shadow: var(--shadow-sm);
 }
@@ -1597,7 +1597,7 @@
 }
 .jr-mobile-step-chip.is-active .jr-step-chip-dot {
   background: rgba(255, 255, 255, 0.2);
-  color: var(--paper-50);
+  color: var(--surface);
 }
 .jr-mobile-step-chip:not(.is-active) .jr-step-chip-dot {
   background: var(--surface-sunken);
@@ -2052,12 +2052,15 @@
   overflow: hidden;
   margin: 0;
   color: var(--ink-900);
-  font: 600 15px/22px var(--font-ui);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: 600 15px/20px var(--font-ui);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
 }
 
 .jr-resume-meta-row {
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2332,19 +2335,27 @@
     min-height: 44px;
   }
   .jr-section-switch {
-    min-width: 44px;
-    min-height: 44px;
-    height: 44px;
-    width: 48px;
+    width: 38px;
+    height: 22px;
+    min-width: 38px;
+    min-height: 22px;
   }
-  .jr-section-switch span {
-    top: 13px;
-    left: 4px;
-    width: 18px;
-    height: 18px;
+  .jr-section-switch::before {
+    content: '';
+    position: absolute;
+    inset: -11px -3px;
   }
-  .jr-section-switch.is-on span {
-    transform: translateX(22px);
+  .jr-editor-section-card .jr-icon-btn {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+  .jr-editor-section-card .jr-icon-btn::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
   }
   .jr-route-toast {
     right: 16px;
@@ -2369,9 +2380,15 @@
     align-items: center;
     justify-content: center;
   }
-  .jr-btn, .jr-icon-btn, [role="button"], [role="tab"], button:not(.jr-stepper-segment) {
+  .jr-btn, .jr-icon-btn, [role="button"], [role="tab"], button:not(.jr-stepper-segment):not(.jr-checkbox):not(.jr-section-switch):not([role="switch"]) {
     min-height: 44px;
     min-width: 44px;
+  }
+  .jr-editor-section-card .jr-icon-btn {
+    min-width: 32px;
+    min-height: 32px;
+    width: 32px;
+    height: 32px;
   }
   .jr-icon-btn {
     min-width: 44px;

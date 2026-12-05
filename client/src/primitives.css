@@ -60,7 +60,7 @@
 .jr-input:disabled, .jr-textarea:disabled, .jr-select:disabled { opacity: .6; cursor: not-allowed; }
 .jr-select { appearance: auto; }
 
-.jr-checkbox { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--surface); cursor: pointer; }
+.jr-checkbox { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--surface); cursor: pointer; }
 .jr-checkbox[data-checked="true"] { border-color: var(--accent); background: var(--accent); }
 .jr-checkbox svg { width: 14px; height: 14px; }
 
@@ -102,5 +102,6 @@
   .jr-icon-btn { width: 44px; min-width: 44px; }
   .jr-btn-sm { min-height: 44px; }
   .jr-input, .jr-select { min-height: 44px; height: 44px; }
-  .jr-checkbox { min-width: 44px; min-height: 44px; }
+  .jr-checkbox { width: 20px; height: 20px; min-width: 20px; min-height: 20px; }
+  .jr-checkbox::before { content: ''; position: absolute; inset: -12px; }
 }

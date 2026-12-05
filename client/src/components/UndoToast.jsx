@@ -102,7 +102,7 @@ export default function UndoToastContainer({ toasts = [], onDismiss }) {
 
   return (
     <div
-      className="jr-undo-toast-container fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col-reverse items-center gap-2 pointer-events-none"
+      className="jr-undo-toast-container fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col-reverse items-center gap-2 pointer-events-none"
       style={{ maxWidth: 'calc(100vw - 32px)' }}
       role="region"
       aria-label="Action notifications"

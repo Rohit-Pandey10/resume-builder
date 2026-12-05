@@ -1656,7 +1656,7 @@ export default function App() {
             className="jr-mobile-compile-btn relative -top-2 flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-full border shadow-md transition-all active:scale-95"
             style={{
               background: (!lastCompiledPdfUrl || isPdfOutOfDate) ? 'var(--ink-900)' : 'var(--surface)',
-              color: (!lastCompiledPdfUrl || isPdfOutOfDate) ? 'var(--paper-50)' : 'var(--ink-900)',
+              color: (!lastCompiledPdfUrl || isPdfOutOfDate) ? 'var(--surface)' : 'var(--ink-900)',
               borderColor: 'var(--border)',
             }}
             title={isCompiling ? `Compiling… ${compileElapsedSeconds}s` : (lastCompiledPdfUrl ? 'Recompile PDF' : 'Compile PDF')}

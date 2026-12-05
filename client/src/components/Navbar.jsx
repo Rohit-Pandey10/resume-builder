@@ -64,7 +64,7 @@ export default function Navbar({
 
   const compileTooltip = 'Compiles your resume to PDF. Sends your resume text to a third-party LaTeX service.';
   const compileLabel = hasCompiledPdf ? 'Recompile' : 'Compile PDF';
-  const compileVariant = (!hasCompiledPdf || isPdfOutOfDate) ? 'accent-outline' : 'secondary';
+  const compileVariant = 'secondary';
 
   const buildHref = activeProfileId ? `#/edit/${encodeURIComponent(activeProfileId)}` : undefined;
 
@@ -79,7 +79,7 @@ export default function Navbar({
   return (
     <header className="jr-topbar">
       {/* LEFT: Hamburger (<1024px, unless new visitor on landing), Logo, Primary Nav (>=1024px) */}
-      <div className="jr-topbar-left">
+      <div className={`jr-topbar-left${isEditor ? ' !flex-none !gap-1 md:!flex-1 md:!gap-4' : ''}`}>
         {!isNewVisitor && (
           <button
             type="button"
@@ -106,7 +106,7 @@ export default function Navbar({
 
         <a
           href="#/"
-          className={`jr-topbar-brand ${isEditor ? 'hidden sm:flex' : 'flex'}`}
+          className={`jr-topbar-brand ${isEditor ? '!hidden md:!flex' : 'flex'}`}
           onClick={(e) => {
             if (isLanding) {
               e.preventDefault();
@@ -166,7 +166,7 @@ export default function Navbar({
 
       {/* MOBILE-ONLY EDITOR TITLE & SAVE INDICATOR (< 768px in editor) */}
       {isEditor && (
-        <div className="jr-mobile-title-center md:hidden flex items-center justify-center gap-1.5 min-w-0 px-1 flex-1">
+        <div className="jr-mobile-title-center md:hidden flex items-center justify-start gap-1 min-w-0 px-1 flex-1 overflow-hidden">
           <Popover
             align="center"
             width={260}
@@ -178,7 +178,7 @@ export default function Navbar({
             trigger={
               <button
                 type="button"
-                className="jr-mobile-title-btn flex items-center gap-1 max-w-[125px] xs:max-w-[160px] py-1 px-1.5 rounded hover:bg-[var(--surface-sunken)] transition-colors"
+                className="jr-mobile-title-btn flex items-center gap-1 min-w-0 max-w-full overflow-hidden py-1 px-1.5 rounded hover:bg-[var(--surface-sunken)] transition-colors"
                 title={`Resume: ${activeTitle}. Tap to rename.`}
                 aria-label={`Resume title: ${activeTitle}`}
               >
@@ -283,30 +283,6 @@ export default function Navbar({
             {/* EDITOR CONTROLS */}
             {isEditor && (
               <div className="jr-topbar-editor-actions flex items-center gap-1.5 sm:gap-2">
-                {/* Mobile Undo / Redo buttons */}
-                <div className="md:hidden flex items-center gap-0.5">
-                  <button
-                    type="button"
-                    onClick={onUndo}
-                    disabled={!canUndo}
-                    title="Undo (⌘Z)"
-                    aria-label="Undo"
-                    className="w-8 h-8 flex items-center justify-center rounded text-[var(--ink-600)] disabled:opacity-25 hover:bg-[var(--surface-sunken)] active:scale-95 transition-all"
-                  >
-                    <Undo2 size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onRedo}
-                    disabled={!canRedo}
-                    title="Redo (⌘Y)"
-                    aria-label="Redo"
-                    className="w-8 h-8 flex items-center justify-center rounded text-[var(--ink-600)] disabled:opacity-25 hover:bg-[var(--surface-sunken)] active:scale-95 transition-all"
-                  >
-                    <Redo2 size={16} />
-                  </button>
-                </div>
-
                 {/* 1. Import resume (secondary, desktop) */}
                 <Button
                   variant="secondary"
@@ -380,6 +356,23 @@ export default function Navbar({
                     <MenuItem icon={<ExternalLink size={16} />} onClick={onOpenOverleaf}>
                       Open in Overleaf
                     </MenuItem>
+                    <div className="md:hidden">
+                      <MenuDivider />
+                      <MenuItem
+                        icon={<Undo2 size={16} />}
+                        disabled={!canUndo}
+                        onClick={onUndo}
+                      >
+                        Undo
+                      </MenuItem>
+                      <MenuItem
+                        icon={<Redo2 size={16} />}
+                        disabled={!canRedo}
+                        onClick={onRedo}
+                      >
+                        Redo
+                      </MenuItem>
+                    </div>
                   </div>
                 </Popover>
               </div>
