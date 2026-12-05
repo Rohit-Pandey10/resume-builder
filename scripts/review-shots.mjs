@@ -39,6 +39,8 @@ const { chromium } = await import(pathToFileURL(pwPath).href);
 // Load starterProfile & latexGenerator from client/src/utils
 const { createStarterProfile } = await import(pathToFileURL(path.join(ROOT_DIR, 'client/src/utils/starterProfile.js')).href);
 const { generateLatex } = await import(pathToFileURL(path.join(ROOT_DIR, 'client/src/utils/latexGenerator.js')).href);
+const { getAllTemplates } = await import(pathToFileURL(path.join(ROOT_DIR, 'client/src/templates/registry.js')).href);
+const { FULL_SAMPLE_PROFILE } = await import(pathToFileURL(path.join(ROOT_DIR, 'client/src/templates/sampleProfile.js')).href);
 const { GUEST_STORAGE_KEY, GUEST_MODE_KEY } = await import(pathToFileURL(path.join(ROOT_DIR, 'client/src/stores/profileStore.js')).href);
 
 function buildSeedProfiles() {
@@ -145,12 +147,12 @@ const ALIAS_MAP = {
   custom: ['editor-custom'],
   customsections: ['editor-custom'],
   latex: ['editor-latex-preview'],
-  pdf: ['editor-pdf-compiled', 'resume-page1'],
+  pdf: ['editor-pdf-compiled', 'resume-page1', ...getAllTemplates().map((t) => `resume-${t.id}-page1`)],
   mobile: ['landing-mobile', 'editor-mobile'],
   import: ['modal-import'],
   error: ['modal-compile-error'],
   undo: ['toast-undo'],
-  resume: ['resume-page1'],
+  resume: ['resume-page1', ...getAllTemplates().map((t) => `resume-${t.id}-page1`)],
 };
 
 function expandOnlyFilter(onlyList) {
@@ -506,30 +508,41 @@ async function run() {
       await ctx.close();
     }
 
-    // 6. Compiled PDF page 1 via /api/compile + sips rasterization (and editor-pdf-compiled.png)
-    if (shouldRun('resume-page1') || shouldRun('editor-pdf-compiled')) {
+    // 6. Compiled PDF page 1 via /api/compile + sips rasterization (and editor-pdf-compiled.png + per-template resume-<id>-page1.png)
+    const allTemplates = getAllTemplates();
+    const wantsAnyTemplatePage1 = allTemplates.some((t) => shouldRun(`resume-${t.id}-page1`));
+    if (shouldRun('resume-page1') || shouldRun('editor-pdf-compiled') || wantsAnyTemplatePage1) {
       try {
         if (!(await isUrlUp(`${SERVER_URL}/api/health`))) {
           console.log('Starting Express server for /api/compile...');
           serverProc = startDevProcess(['run', 'dev:server'], 'server');
           await waitForUrl(`${SERVER_URL}/api/health`, 15000);
         }
-        const tex = generateLatex(seedState.profiles[0]);
-        const compileRes = await fetch(`${SERVER_URL}/api/compile`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tex }),
-          signal: AbortSignal.timeout(35000),
-        });
-        if (!compileRes.ok) {
-          throw new Error(`/api/compile returned HTTP ${compileRes.status}`);
-        }
-        const pdfBuf = Buffer.from(await compileRes.arrayBuffer());
-        const tmpPdf = path.join(REVIEW_DIR, '.tmp-resume.pdf');
+
+        const compileAndRasterize = async (profile, outPngPath) => {
+          const tex = generateLatex(profile);
+          const compileRes = await fetch(`${SERVER_URL}/api/compile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tex }),
+            signal: AbortSignal.timeout(35000),
+          });
+          if (!compileRes.ok) {
+            throw new Error(`/api/compile returned HTTP ${compileRes.status}`);
+          }
+          const pdfBuf = Buffer.from(await compileRes.arrayBuffer());
+          const tmpPdf = path.join(REVIEW_DIR, `.tmp-${path.basename(outPngPath, '.png')}.pdf`);
+          fs.writeFileSync(tmpPdf, pdfBuf);
+          try {
+            execFileSync('sips', ['-s', 'format', 'png', '-Z', '1400', tmpPdf, '--out', outPngPath], { stdio: 'pipe' });
+          } finally {
+            if (fs.existsSync(tmpPdf)) fs.unlinkSync(tmpPdf);
+          }
+        };
+
         const page1Png = path.join(REVIEW_DIR, 'resume-page1.png');
-        fs.writeFileSync(tmpPdf, pdfBuf);
-        try {
-          execFileSync('sips', ['-s', 'format', 'png', '-Z', '1400', tmpPdf, '--out', page1Png], { stdio: 'pipe' });
+        if (shouldRun('resume-page1') || shouldRun('editor-pdf-compiled')) {
+          await compileAndRasterize(seedState.profiles[0], page1Png);
           if (shouldRun('resume-page1')) {
             const stat = fs.statSync(page1Png);
             captured.push({
@@ -548,9 +561,7 @@ async function run() {
             const ctx = await browser.newContext({ viewport: VIEWPORT_EDITOR, deviceScaleFactor: 1 });
             const page = await ctx.newPage();
             await seedGuestPage(page, seedState, `#/edit/${primaryId}`, { autoCompile: true });
-            // Wait for auto-compile to finish and render the paper frame
             await page.locator('.jr-pdf-paper-frame').waitFor({ state: 'visible', timeout: 35000 });
-            // Headless Chromium renders blob PDF iframes blank; swap in rasterized page 1 image inside paper frame
             await page.evaluate((dataUrl) => {
               const frame = document.querySelector('.jr-pdf-paper-frame');
               if (frame) {
@@ -571,8 +582,30 @@ async function run() {
               fs.unlinkSync(page1Png);
             }
           }
-        } finally {
-          if (fs.existsSync(tmpPdf)) fs.unlinkSync(tmpPdf);
+        }
+
+        for (const tpl of allTemplates) {
+          const shotName = `resume-${tpl.id}-page1`;
+          if (!shouldRun(shotName)) continue;
+          const outPng = path.join(REVIEW_DIR, `${shotName}.png`);
+          try {
+            if (fs.existsSync(page1Png) || allTemplates.indexOf(tpl) > 0) {
+              await new Promise((r) => setTimeout(r, 6500));
+            }
+            await compileAndRasterize({ ...FULL_SAMPLE_PROFILE, templateId: tpl.id }, outPng);
+            const stat = fs.statSync(outPng);
+            captured.push({
+              filename: `${shotName}.png`,
+              description: `Compiled ${tpl.name} (${tpl.id}) PDF page 1 rasterized via sips`,
+              viewport: 'A4/Letter (~1082x1400)',
+              sourceComponent: `client/src/templates/${tpl.id}/index.js`,
+              capturedAt: new Date().toISOString(),
+              sizeBytes: stat.size,
+            });
+            console.log(`  captured ${shotName}.png (${(stat.size / 1024).toFixed(1)} KB)`);
+          } catch (tplErr) {
+            console.warn(`  [warn] Skipping ${shotName}.png: ${tplErr.message}`);
+          }
         }
       } catch (err) {
         console.warn(`  [warn] Skipping compiled PDF shot(s): ${err.message}`);
