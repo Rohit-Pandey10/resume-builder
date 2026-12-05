@@ -8,13 +8,14 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
-\usepackage[letterpaper,margin=0.4in,top=0.38in,bottom=0.38in]{geometry}
+\usepackage[letterpaper,margin=0.5in]{geometry}
 \usepackage[usenames,dvipsnames]{xcolor}
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage[english]{babel}
 \usepackage{tabularx}
+\usepackage{needspace}
 \input{glyphtounicode}
 \pdfgentounicode=1
 
@@ -30,7 +31,7 @@
 \setlength{\fboxsep}{3pt}
 
 \newcommand{\denseSectionBox}[1]{%
-  \colorbox{denseTint}{\makebox[\dimexpr\textwidth-2\fboxsep][l]{\rule[-2pt]{0pt}{10pt}\bfseries\scshape\color{denseInk}#1}}%
+  \makebox[\textwidth][c]{\colorbox{denseTint}{\makebox[\textwidth][l]{\rule[-2pt]{0pt}{10pt}\bfseries\scshape\color{denseInk}#1}}}%
 }
 
 \titleformat{\section}
@@ -40,21 +41,26 @@
   {\denseSectionBox}
 \titlespacing*{\section}{0pt}{4pt}{3pt}
 
-\newcommand{\denseEntry}[4]{
-  \vspace{2pt}
-  \begin{tabularx}{\textwidth}{@{}Xr@{}}
-    {\small\textbf{#1}} & {\footnotesize\color{denseMuted}#2} \\[-1.5pt]
-    {\footnotesize\textit{#3}} & {\footnotesize\textit{\color{denseMuted}#4}} \\
-  \end{tabularx}
-  \vspace{-3pt}
+\newcommand{\denseEntry}[4]{%
+  \needspace{3.5\baselineskip}%
+  \vspace{2pt}%
+  \noindent\begin{tabularx}{\textwidth}[t]{@{}Xr@{}}
+    \leavevmode{\small\textbf{#1}} & {\footnotesize\color{denseMuted}#2} \\
+  \end{tabularx}\par\nopagebreak[4]%
+  \vspace{-1.5pt}\nopagebreak[4]%
+  \noindent\begin{tabularx}{\textwidth}[t]{@{}Xr@{}}
+    \leavevmode{\footnotesize\textit{#3}} & {\footnotesize\textit{\color{denseMuted}#4}} \\
+  \end{tabularx}\par\nopagebreak[4]%
+  \vspace{-0.5pt}\nopagebreak[4]%
 }
 
-\newcommand{\denseProject}[2]{
-  \vspace{2pt}
-  \begin{tabularx}{\textwidth}{@{}Xr@{}}
-    {\footnotesize #1} & {\footnotesize\color{denseMuted}#2} \\
-  \end{tabularx}
-  \vspace{-3pt}
+\newcommand{\denseProject}[2]{%
+  \needspace{2.5\baselineskip}%
+  \vspace{2pt}%
+  \noindent\begin{tabularx}{\textwidth}[t]{@{}Xr@{}}
+    \leavevmode{\footnotesize #1} & {\footnotesize\color{denseMuted}#2} \\
+  \end{tabularx}\par\nopagebreak[4]%
+  \vspace{-0.5pt}\nopagebreak[4]%
 }
 
 \begin{document}
@@ -78,7 +84,7 @@
 
 \section{Experience}
 \denseEntry{Software Developer}{Jun 2020 -- Dec 2022}{Legacy Software Co}{Austin, TX}
-\begin{itemize}[leftmargin=1.15em,itemsep=0.5pt,topsep=0.5pt,parsep=0pt,partopsep=0pt]
+\begin{itemize}[leftmargin=1.15em,itemsep=0.5pt,topsep=0.5pt,parsep=0pt,partopsep=0pt,beginpenalty=10000]
   \item {\footnotesize Implemented customer billing microservices using Node.js.}
   \item {\footnotesize Refactored legacy MySQL queries, cutting run times by 40\%.}
 \end{itemize}
@@ -86,7 +92,7 @@
 
 \section{Projects}
 \denseProject{\href{https://github.com/bobsmith/legacy-proj}{\textbf{\underline{Legacy Project}}} \textbar{} \textit{Java, Spring Boot, MySQL}}{}
-\begin{itemize}[leftmargin=1.15em,itemsep=0.5pt,topsep=0.5pt,parsep=0pt,partopsep=0pt]
+\begin{itemize}[leftmargin=1.15em,itemsep=0.5pt,topsep=0.5pt,parsep=0pt,partopsep=0pt,beginpenalty=10000]
   \item {\footnotesize Built inventory sync tool connecting ERP with online storefront.}
   \item {\footnotesize Authored unit and integration test suites with JUnit.}
 \end{itemize}
@@ -97,7 +103,7 @@
 \textbf{Languages}: Java, JavaScript, SQL \\
 \textbf{Frameworks}: Spring Boot, Express \\
 \textbf{Developer Tools}: Git, Maven, IntelliJ \\
-\textbf{Libraries}: JUnit, Hibernate
+\textbf{Libraries}: JUnit, Hibernate \par
 }
 \vspace{1pt}
 

@@ -87,13 +87,14 @@ export const compactDenseTemplate = {
 \\usepackage[utf8]{inputenc}
 \\usepackage[T1]{fontenc}
 \\usepackage{mathptmx}
-\\usepackage[letterpaper,margin=0.4in,top=0.38in,bottom=0.38in]{geometry}
+\\usepackage[letterpaper,margin=0.5in]{geometry}
 \\usepackage[usenames,dvipsnames]{xcolor}
 \\usepackage{titlesec}
 \\usepackage{enumitem}
 \\usepackage[hidelinks]{hyperref}
 \\usepackage[english]{babel}
 \\usepackage{tabularx}
+\\usepackage{needspace}
 \\input{glyphtounicode}
 \\pdfgentounicode=1
 
@@ -109,7 +110,7 @@ export const compactDenseTemplate = {
 \\setlength{\\fboxsep}{3pt}
 
 \\newcommand{\\denseSectionBox}[1]{%
-  \\colorbox{denseTint}{\\makebox[\\dimexpr\\textwidth-2\\fboxsep][l]{\\rule[-2pt]{0pt}{10pt}\\bfseries\\scshape\\color{denseInk}#1}}%
+  \\makebox[\\textwidth][c]{\\colorbox{denseTint}{\\makebox[\\textwidth][l]{\\rule[-2pt]{0pt}{10pt}\\bfseries\\scshape\\color{denseInk}#1}}}%
 }
 
 \\titleformat{\\section}
@@ -119,21 +120,26 @@ export const compactDenseTemplate = {
   {\\denseSectionBox}
 \\titlespacing*{\\section}{0pt}{4pt}{3pt}
 
-\\newcommand{\\denseEntry}[4]{
-  \\vspace{2pt}
-  \\begin{tabularx}{\\textwidth}{@{}Xr@{}}
-    {\\small\\textbf{#1}} & {\\footnotesize\\color{denseMuted}#2} \\\\[-1.5pt]
-    {\\footnotesize\\textit{#3}} & {\\footnotesize\\textit{\\color{denseMuted}#4}} \\\\
-  \\end{tabularx}
-  \\vspace{-3pt}
+\\newcommand{\\denseEntry}[4]{%
+  \\needspace{3.5\\baselineskip}%
+  \\vspace{2pt}%
+  \\noindent\\begin{tabularx}{\\textwidth}[t]{@{}Xr@{}}
+    \\leavevmode{\\small\\textbf{#1}} & {\\footnotesize\\color{denseMuted}#2} \\\\
+  \\end{tabularx}\\par\\nopagebreak[4]%
+  \\vspace{-1.5pt}\\nopagebreak[4]%
+  \\noindent\\begin{tabularx}{\\textwidth}[t]{@{}Xr@{}}
+    \\leavevmode{\\footnotesize\\textit{#3}} & {\\footnotesize\\textit{\\color{denseMuted}#4}} \\\\
+  \\end{tabularx}\\par\\nopagebreak[4]%
+  \\vspace{-0.5pt}\\nopagebreak[4]%
 }
 
-\\newcommand{\\denseProject}[2]{
-  \\vspace{2pt}
-  \\begin{tabularx}{\\textwidth}{@{}Xr@{}}
-    {\\footnotesize #1} & {\\footnotesize\\color{denseMuted}#2} \\\\
-  \\end{tabularx}
-  \\vspace{-3pt}
+\\newcommand{\\denseProject}[2]{%
+  \\needspace{2.5\\baselineskip}%
+  \\vspace{2pt}%
+  \\noindent\\begin{tabularx}{\\textwidth}[t]{@{}Xr@{}}
+    \\leavevmode{\\footnotesize #1} & {\\footnotesize\\color{denseMuted}#2} \\\\
+  \\end{tabularx}\\par\\nopagebreak[4]%
+  \\vspace{-0.5pt}\\nopagebreak[4]%
 }
 
 \\begin{document}
@@ -154,7 +160,7 @@ export const compactDenseTemplate = {
 
     const renderBullets = (bullets) => {
       if (bullets.length === 0) return '';
-      let out = `\\begin{itemize}[leftmargin=1.15em,itemsep=0.5pt,topsep=0.5pt,parsep=0pt,partopsep=0pt]\n`;
+      let out = `\\begin{itemize}[leftmargin=1.15em,itemsep=0.5pt,topsep=0.5pt,parsep=0pt,partopsep=0pt,beginpenalty=10000]\n`;
       bullets.forEach((b) => {
         out += `  \\item {\\footnotesize ${escapeLatex(b)}}\n`;
       });
@@ -218,7 +224,7 @@ export const compactDenseTemplate = {
       const lines = validSkills.map(
         (s) => `\\textbf{${escapeLatex(s.category)}}: ${s.items.map(escapeLatex).join(', ')}`
       );
-      out += lines.join(' \\\\\n') + '\n';
+      out += lines.join(' \\\\\n') + ' \\par\n';
       out += `}\n\\vspace{1pt}\n`;
       return out;
     };
