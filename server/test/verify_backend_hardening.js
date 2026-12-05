@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import zlib from 'node:zlib';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import app from '../src/server.js';
@@ -21,15 +22,33 @@ async function runTests() {
   // Mock database connection state as connected (readyState = 1)
   Object.defineProperty(mongoose.connection, 'readyState', { value: 1, configurable: true, writable: true });
 
-  // Mock upstream fetch for /api/compile
+  // Mock upstream fetch for /api/compile (POST https://latexonline.cc/data?target=main.tex&force=true)
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input.url;
-    if (url.startsWith('https://latexonline.cc/compile')) {
-      if (url.includes('trigger_html_error')) {
+    if (url.startsWith('https://latexonline.cc/data')) {
+      assert.equal(init?.method, 'POST', 'Upstream compile must use POST');
+      assert.ok(url.includes('target=main.tex'), 'Upstream compile must specify target=main.tex');
+      assert.ok(url.includes('force=true'), 'Upstream compile must specify force=true');
+      const file = init?.body?.get?.('file');
+      assert.ok(file, 'Multipart form must include tar.gz file');
+      const gzBuf = Buffer.from(await file.arrayBuffer());
+      const tarBuf = zlib.gunzipSync(gzBuf);
+      const sizeOctal = tarBuf.subarray(124, 136).toString('utf8').replace(/\0.*$/, '').trim();
+      const texLen = parseInt(sizeOctal, 8);
+      const texContent = tarBuf.subarray(512, 512 + texLen).toString('utf8');
+
+      if (texContent.includes('trigger_html_error')) {
         return new Response('<html><head><title>502 Bad Gateway</title></head><body>Server error</body></html>', {
           status: 502,
           headers: { 'Content-Type': 'text/html' }
+        });
+      }
+      if (texContent.includes('trigger_long_log_error')) {
+        const longLog = `pdflatex header\n${'A'.repeat(6000)}\n! Undefined control sequence.\nl.42 \\badCmd\n`;
+        return new Response(longLog, {
+          status: 400,
+          headers: { 'Content-Type': 'text/plain' }
         });
       }
       return new Response(Buffer.from('%PDF-1.4 test output'), {

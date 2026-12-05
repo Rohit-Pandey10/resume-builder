@@ -8,7 +8,8 @@ async function runTests() {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input.url;
-    if (url.startsWith('https://latexonline.cc/compile')) {
+    if (url.startsWith('https://latexonline.cc/data')) {
+      assert.equal(init?.method, 'POST', 'Upstream compile must use POST');
       return new Response(Buffer.from('%PDF-1.4 guest test'), {
         status: 200,
         headers: { 'Content-Type': 'application/pdf' },

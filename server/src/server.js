@@ -7,6 +7,7 @@ import { connectDB, isDbConnected, pingDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import resumeRoutes from './routes/resumeRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { createSingleFileTarGz } from './utils/tarGz.js';
 
 dotenv.config();
 
@@ -96,9 +97,20 @@ app.use(
   })
 );
 
+const MAX_COMPILE_TEX_BYTES = 200 * 1024;
+const MAX_COMPILE_LOG_CHARS = 4096;
+
+function truncateCompilerLog(log, maxChars = MAX_COMPILE_LOG_CHARS) {
+  if (!log || log.length <= maxChars) return log;
+  const marker = '\n... [truncated] ...\n';
+  const headChars = 1000;
+  const tailChars = maxChars - headChars - marker.length;
+  return `${log.slice(0, headChars)}${marker}${log.slice(-tailChars)}`;
+}
+
 // Compile is intentionally public for account and guest workspaces.
-// It gets its own 200kb parser; upstream target is fixed (no SSRF risk).
-app.post('/api/compile', compileLimiter, express.json({ limit: '200kb' }), async (req, res) => {
+// It gets its own 250kb parser + explicit 200KB tex cap; upstream target is fixed (no SSRF risk).
+app.post('/api/compile', compileLimiter, express.json({ limit: '250kb' }), async (req, res) => {
   try {
     if (!req.is('application/json')) {
       return res.status(415).json({ error: 'Compile requests must use application/json' });
@@ -109,14 +121,28 @@ app.post('/api/compile', compileLimiter, express.json({ limit: '200kb' }), async
       return res.status(400).json({ error: 'Missing LaTeX source text (tex)' });
     }
 
-    const compileUrl = `https://latexonline.cc/compile?text=${encodeURIComponent(tex)}&force=true`;
+    if (Buffer.byteLength(tex, 'utf8') > MAX_COMPILE_TEX_BYTES) {
+      return res.status(413).json({
+        error: 'LaTeX source exceeds the 200 KB size limit. Please shorten your resume and try again.'
+      });
+    }
+
+    const archiveBuffer = createSingleFileTarGz('main.tex', tex);
+    const formData = new FormData();
+    formData.append('file', new Blob([archiveBuffer], { type: 'application/gzip' }), 'archive.tar.gz');
+
+    const compileUrl = 'https://latexonline.cc/data?target=main.tex&force=true';
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), REMOTE_COMPILE_TIMEOUT_MS);
 
     let response;
     try {
-      response = await fetch(compileUrl, { signal: controller.signal });
+      response = await fetch(compileUrl, {
+        method: 'POST',
+        body: formData,
+        signal: controller.signal
+      });
     } catch (fetchErr) {
       clearTimeout(timeout);
       return res.status(504).json({ error: 'Compilation service unreachable or timed out' });
@@ -129,9 +155,11 @@ app.post('/api/compile', compileLimiter, express.json({ limit: '200kb' }), async
       let cleanMessage = errorText;
       if (cleanMessage.includes('<html') || cleanMessage.includes('<!DOCTYPE') || cleanMessage.includes('<body')) {
         cleanMessage = `Compilation upstream returned status ${response.status}`;
+      } else {
+        cleanMessage = truncateCompilerLog(cleanMessage, MAX_COMPILE_LOG_CHARS);
       }
       return res.status(response.status >= 400 && response.status < 600 ? response.status : 500).json({
-        error: cleanMessage.slice(0, 2000)
+        error: cleanMessage
       });
     }
 
