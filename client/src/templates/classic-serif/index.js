@@ -89,6 +89,7 @@ export const classicSerifTemplate = {
 \\usepackage[hidelinks]{hyperref}
 \\usepackage[english]{babel}
 \\usepackage{tabularx}
+\\usepackage{needspace}
 \\input{glyphtounicode}
 \\pdfgentounicode=1
 
@@ -110,21 +111,26 @@ export const classicSerifTemplate = {
   [\\vspace{2pt}{\\color{serifAccent}\\hrule height 0.6pt}]
 \\titlespacing*{\\section}{0pt}{6pt}{5pt}
 
-\\newcommand{\\classicEntry}[4]{
-  \\vspace{2pt}
-  \\begin{tabularx}{\\textwidth}{@{}Xr@{}}
-    \\textbf{#1} & {\\small\\color{serifMuted}#2} \\\\[-1pt]
-    \\textit{\\small #3} & \\textit{\\small\\color{serifMuted}#4} \\\\
-  \\end{tabularx}
-  \\vspace{-3pt}
+\\newcommand{\\classicEntry}[4]{%
+  \\needspace{3.5\\baselineskip}%
+  \\vspace{2pt}%
+  \\noindent\\begin{tabularx}{\\textwidth}[t]{@{}Xr@{}}
+    \\leavevmode\\textbf{#1} & {\\small\\color{serifMuted}#2} \\\\
+  \\end{tabularx}\\par\\nopagebreak[4]%
+  \\vspace{-1pt}\\nopagebreak[4]%
+  \\noindent\\begin{tabularx}{\\textwidth}[t]{@{}Xr@{}}
+    \\leavevmode\\textit{\\small #3} & \\textit{\\small\\color{serifMuted}#4} \\\\
+  \\end{tabularx}\\par\\nopagebreak[4]%
+  \\vspace{-1pt}\\nopagebreak[4]%
 }
 
-\\newcommand{\\classicProject}[2]{
-  \\vspace{2pt}
-  \\begin{tabularx}{\\textwidth}{@{}Xr@{}}
-    {\\small #1} & {\\small\\color{serifMuted}#2} \\\\
-  \\end{tabularx}
-  \\vspace{-3pt}
+\\newcommand{\\classicProject}[2]{%
+  \\needspace{2.5\\baselineskip}%
+  \\vspace{2pt}%
+  \\noindent\\begin{tabularx}{\\textwidth}[t]{@{}Xr@{}}
+    \\leavevmode{\\small #1} & {\\small\\color{serifMuted}#2} \\\\
+  \\end{tabularx}\\par\\nopagebreak[4]%
+  \\vspace{-1pt}\\nopagebreak[4]%
 }
 
 \\begin{document}
@@ -139,7 +145,7 @@ ${contactBlock}  \\vspace{4pt}
 
     const renderBullets = (bullets) => {
       if (bullets.length === 0) return '';
-      let out = `\\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt,parsep=0pt,partopsep=0pt]\n`;
+      let out = `\\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt,parsep=0pt,partopsep=0pt,beginpenalty=10000]\n`;
       bullets.forEach((b) => {
         out += `  \\item {\\small ${escapeLatex(b)}}\n`;
       });
@@ -203,7 +209,7 @@ ${contactBlock}  \\vspace{4pt}
       const lines = validSkills.map(
         (s) => `\\textbf{${escapeLatex(s.category)}}: ${s.items.map(escapeLatex).join(', ')}`
       );
-      out += lines.join(' \\\\\n') + '\n';
+      out += lines.join(' \\\\\n') + ' \\par\n';
       out += `}\n\\vspace{2pt}\n`;
       return out;
     };
