@@ -469,6 +469,7 @@ export default function App() {
       let baseData = {};
       if (cloneCurrent && activeProfile) {
         baseData = {
+          templateId: activeProfile.templateId,
           basics: activeProfile.basics,
           education: activeProfile.education,
           experience: activeProfile.experience,
@@ -519,6 +520,7 @@ export default function App() {
     try {
       setSaveStatus('saving');
       const baseData = {
+        templateId: target.templateId,
         basics: target.basics,
         education: target.education,
         experience: target.experience,
