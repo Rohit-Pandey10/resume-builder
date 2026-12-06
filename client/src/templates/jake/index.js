@@ -13,9 +13,11 @@ export const jakeTemplate = {
   tags: ['Classic', '11pt', 'Serif'],
   version: 1,
   thumbnail: '/templates/jake.webp',
+  // Calibrated by binary-search compilation on /api/compile across DENSE_SAMPLE_PROFILE + extra bullets
+  // (max 1-page: +9 bullets = 57.0 lines) and a 2-role synthetic profile (37 bullets = 57.5 lines).
   pageBudget: {
-    maxLines: 48,
-    charsPerLine: 100,
+    maxLines: 57,
+    charsPerLine: 114,
     skillsCharsPerLine: 120,
     headerLines: 4,
     sectionHeaderLines: 2,

@@ -13,10 +13,12 @@ export const compactDenseTemplate = {
   tags: ['Compact', '10pt', 'Times'],
   version: 1,
   thumbnail: '/templates/compact-dense.webp',
+  // Calibrated by binary-search compilation on /api/compile across DENSE_SAMPLE_PROFILE + extra bullets
+  // (max 1-page: +11 bullets = 54.0 lines) and a 2-role synthetic profile (38 bullets = 54.9 lines).
   pageBudget: {
-    maxLines: 58,
-    charsPerLine: 112,
-    skillsCharsPerLine: 135,
+    maxLines: 54,
+    charsPerLine: 145,
+    skillsCharsPerLine: 150,
     headerLines: 3,
     sectionHeaderLines: 1.6,
     educationItemLines: 1.6,

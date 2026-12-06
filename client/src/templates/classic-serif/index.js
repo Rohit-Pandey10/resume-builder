@@ -13,10 +13,12 @@ export const classicSerifTemplate = {
   tags: ['Serif', 'Centered', 'Editorial'],
   version: 1,
   thumbnail: '/templates/classic-serif.webp',
+  // Calibrated by binary-search compilation on /api/compile across DENSE_SAMPLE_PROFILE + extra bullets
+  // (max 1-page: +2 bullets = 51.8 lines) and a 2-role synthetic profile (29 bullets = 50.6 lines).
   pageBudget: {
-    maxLines: 46,
-    charsPerLine: 95,
-    skillsCharsPerLine: 112,
+    maxLines: 51,
+    charsPerLine: 114,
+    skillsCharsPerLine: 120,
     headerLines: 4,
     sectionHeaderLines: 2.2,
     educationItemLines: 2,

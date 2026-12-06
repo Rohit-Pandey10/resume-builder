@@ -13,10 +13,12 @@ export const modernSansTemplate = {
   tags: ['Sans-serif', 'Modern', 'Accent'],
   version: 1,
   thumbnail: '/templates/modern-sans.webp',
+  // Calibrated by binary-search compilation on /api/compile across DENSE_SAMPLE_PROFILE + extra bullets
+  // (max 1-page: +5 bullets = 53.0 lines) and a 2-role synthetic profile (32 bullets = 52.5 lines).
   pageBudget: {
-    maxLines: 50,
-    charsPerLine: 98,
-    skillsCharsPerLine: 118,
+    maxLines: 53,
+    charsPerLine: 126,
+    skillsCharsPerLine: 130,
     headerLines: 4,
     sectionHeaderLines: 2,
     educationItemLines: 2,
