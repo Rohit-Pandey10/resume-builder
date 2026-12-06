@@ -13,6 +13,7 @@ import {
 import { Button, Card, IconButton, MenuItem } from './primitives';
 import { completion } from '../utils/completion';
 import { normalizeProfile } from '../utils/bulletHelper';
+import { getTemplate } from '../templates/registry';
 
 function relativeUpdatedAt(value) {
   if (!value) return null;
@@ -27,10 +28,12 @@ function relativeUpdatedAt(value) {
 }
 
 /**
- * Live miniature Jake's Resume preview showing the actual candidate data till this point.
+ * Live miniature Resume preview styled dynamically from the profile's template contract.
  */
 function ResumeMiniPreview({ profile }) {
   const normalized = useMemo(() => normalizeProfile(profile || {}), [profile]);
+  const template = getTemplate(normalized?.templateId);
+  const mini = template.miniPreview || {};
   const basics = normalized?.basics || {};
   const name = basics.fullName?.trim() || normalized?.profileName || 'Untitled Resume';
   const email = basics.email?.trim();
@@ -55,9 +58,22 @@ function ResumeMiniPreview({ profile }) {
   const firstProjBullet = firstProj?.bullets?.find((b) => b && b.enabled !== false && b.text?.trim());
   const hasAnySection = Boolean(firstExp || firstEdu || firstProj || firstSkill);
 
+  const paperClass = clsx(
+    'jr-mini-paper',
+    mini.fontFamily === 'sans' && 'is-sans',
+    mini.density === 'compact' && 'is-compact',
+    mini.headerAlign === 'left' && 'is-align-left',
+    mini.headerAlign === 'split' && 'is-align-split',
+    mini.ruleStyle && `is-rule-${mini.ruleStyle}`,
+  );
+
   return (
     <div className="jr-resume-mini-preview" aria-hidden="true">
-      <div className="jr-mini-paper">
+      <div
+        className={paperClass}
+        data-template={template.id}
+        style={{ '--mini-accent': mini.accentColor || '#1B2236' }}
+      >
         {/* Name & Contact Header */}
         <div className="jr-mini-header">
           <div className="jr-mini-name">{name.toUpperCase()}</div>
@@ -169,6 +185,7 @@ function ResumeCard({
   const summary = completion(profile);
   const updated = relativeUpdatedAt(profile.updatedAt || profile.createdAt);
   const isFav = Boolean(profile.isFavorite);
+  const template = getTemplate(profile?.templateId);
 
   const open = () => onOpenProfile?.(profile._id);
   const submitRename = () => {
@@ -330,6 +347,10 @@ function ResumeCard({
             </>
           )}
           <span className="jr-resume-meta-sep" aria-hidden="true">·</span>
+          <span className="jr-resume-template-tag" title={`Template: ${template.name}`}>
+            {template.name}
+          </span>
+          <span className="jr-resume-meta-sep" aria-hidden="true">·</span>
           <span className="jr-resume-badge-completion">
             <span
               className="jr-completion-dot"
@@ -368,6 +389,7 @@ export default function ResumeDashboard({
   _activeProfileId,
   onOpenProfile,
   onCreateProfile,
+  onOpenTemplateGallery,
   onOpenImport,
   onOpenAuth,
   onRenameProfile,
@@ -454,7 +476,14 @@ export default function ResumeDashboard({
   }, [activeMenuId]);
 
   const canCreate = mode !== 'guest' || profiles.length < 5;
-  const create = () => { if (canCreate) onCreateProfile?.(getNextDefaultResumeName(profiles)); };
+  const create = () => {
+    if (!canCreate) return;
+    if (onOpenTemplateGallery) {
+      onOpenTemplateGallery();
+    } else {
+      onCreateProfile?.(getNextDefaultResumeName(profiles));
+    }
+  };
 
   return (
     <main className="jr-dashboard-page" aria-labelledby="dashboard-title" tabIndex="-1">
@@ -515,7 +544,7 @@ export default function ResumeDashboard({
             <FileText size={32} weight="duotone" />
           </div>
           <h2>No resumes yet</h2>
-          <p>Create your first resume to get started with the Jake's Resume format.</p>
+          <p>Create your first resume using an ATS-friendly LaTeX template.</p>
           <Button variant="dark" size="lg" disabled={!canCreate} onClick={create}>
             <Plus size={16} />
             <span>Create your resume</span>
@@ -607,7 +636,7 @@ export default function ResumeDashboard({
                     <Plus size={22} />
                   </span>
                   <span className="jr-create-tile-title">Create new resume</span>
-                  <span className="jr-create-tile-sub">Jake&apos;s LaTeX Standard</span>
+                  <span className="jr-create-tile-sub">Choose from 4 ATS templates</span>
                 </button>
               )}
             </section>

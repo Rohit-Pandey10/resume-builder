@@ -8,6 +8,7 @@ import {
   FilePdf,
   FileText,
   FileUp,
+  Layers,
   Loader2,
   Menu,
   Redo2,
@@ -52,6 +53,8 @@ export default function Navbar({
   onRedo,
   onRenameProfile,
   onResetSectionOrder,
+  activeTemplateName,
+  onOpenTemplateGallery,
 }) {
   const isGuest = mode === 'guest';
   const isLoggedIn = Boolean(user || isGuest);
@@ -208,6 +211,26 @@ export default function Navbar({
                   Save
                 </Button>
               </div>
+              {onOpenTemplateGallery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileRenameOpen(false);
+                    onOpenTemplateGallery?.();
+                  }}
+                  className="flex items-center justify-between gap-1.5 text-xs text-[var(--ink-700)] hover:text-[var(--ink-900)] pt-1"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Layers size={13} />
+                    <span>Change template</span>
+                  </span>
+                  {activeTemplateName && (
+                    <span className="text-[11px] text-[var(--ink-500)] truncate max-w-[110px]">
+                      {activeTemplateName}
+                    </span>
+                  )}
+                </button>
+              )}
               {onResetSectionOrder && (
                 <button
                   type="button"

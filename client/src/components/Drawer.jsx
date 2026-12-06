@@ -7,6 +7,7 @@ import {
   FilePdf,
   FileText,
   FileUp,
+  Layers,
   LogOut,
   Plus,
   RotateCcw,
@@ -23,6 +24,8 @@ export default function Drawer({
   activeProfileId,
   onNavigate,
   onOpenImport,
+  onOpenTemplateGallery,
+  activeTemplateName,
   mode,
   user,
   onOpenAuth,
@@ -229,6 +232,24 @@ export default function Drawer({
             <FileUp size={18} />
             <span>Import resume</span>
           </button>
+          {hasBuildResume && onOpenTemplateGallery && (
+            <button
+              type="button"
+              className="jr-app-drawer-item"
+              onClick={() => {
+                onClose?.();
+                onOpenTemplateGallery?.();
+              }}
+            >
+              <Layers size={18} />
+              <span className="flex-1 text-left">Change template</span>
+              {activeTemplateName && (
+                <span className="text-[11px] font-medium text-[var(--ink-500)]">
+                  {activeTemplateName}
+                </span>
+              )}
+            </button>
+          )}
         </nav>
 
         {/* Resume Quick Switcher (when multiple profiles exist) */}

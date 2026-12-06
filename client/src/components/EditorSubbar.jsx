@@ -3,17 +3,21 @@ import {
   CaretDown,
   Check,
   FileText,
+  Layers,
   PencilSimpleLine,
   Redo2,
   RotateCcw,
   Undo2,
 } from './icons';
 import { IconButton, MenuDivider, MenuItem, Popover } from './primitives';
+import { getTemplate } from '../templates/registry';
 
 export default function EditorSubbar({
   activeTitle = 'Untitled Resume',
   onRenameProfile,
   activeProfileId,
+  templateId = 'jake',
+  onOpenTemplateGallery,
   isGuest,
   onOpenAuth,
   onCreateProfile,
@@ -32,6 +36,7 @@ export default function EditorSubbar({
   const [resumeMenuOpen, setResumeMenuOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const inputRef = useRef(null);
+  const activeTemplate = getTemplate(templateId);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30000);
@@ -164,6 +169,15 @@ export default function EditorSubbar({
                 >
                   New resume
                 </MenuItem>
+                <MenuItem
+                  icon={<Layers size={16} />}
+                  onClick={() => {
+                    setResumeMenuOpen(false);
+                    onOpenTemplateGallery?.();
+                  }}
+                >
+                  Change template
+                </MenuItem>
                 <MenuDivider />
                 <MenuItem
                   icon={<RotateCcw size={16} />}
@@ -180,8 +194,20 @@ export default function EditorSubbar({
         )}
       </div>
 
-      {/* Right: Undo, Redo, Save status */}
+      {/* Right: Template Switcher, Undo, Redo, Save status */}
       <div className="jr-editor-subbar-right">
+        <button
+          type="button"
+          className="jr-subbar-template-btn"
+          onClick={() => onOpenTemplateGallery?.()}
+          title={`Template: ${activeTemplate.name}. Click to change template`}
+          aria-label={`Change template (current: ${activeTemplate.name})`}
+        >
+          <Layers size={14} />
+          <span className="jr-subbar-template-label">{activeTemplate.name}</span>
+          <CaretDown size={12} />
+        </button>
+
         <div className="jr-subbar-history">
           <IconButton
             title="Undo"

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { api } from './lib/api';
 import { normalizeProfile, serializeProfile, sanitizeSectionOrder, DEFAULT_SECTION_ORDER } from './utils/bulletHelper';
 import { generateLatex } from './utils/latexGenerator';
+import { getTemplate, resolveTemplateId } from './templates/registry';
 import Navbar from './components/Navbar';
 import AuthModal from './components/AuthModal';
 import Drawer from './components/Drawer';
@@ -23,6 +24,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 const LatexPreview = React.lazy(() => import('./components/RightPanel/LatexPreview'));
 const CompilationErrorModal = React.lazy(() => import('./components/CompilationErrorModal'));
 const ImportResumeModal = React.lazy(() => import('./components/ImportResumeModal'));
+const TemplateGalleryModal = React.lazy(() => import('./components/TemplateGalleryModal'));
 import UndoToastContainer from './components/UndoToast';
 import { ProfileHistoryManager, isDiscreteChange } from './utils/historyHelper';
 import { compileLatexPdf, downloadPdfFile, downloadTexFile, openInOverleaf } from './utils/compilerEngine';
@@ -232,6 +234,7 @@ export default function App() {
   const autoCompiledProfileIdRef = useRef(null);
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [templateGalleryMode, setTemplateGalleryMode] = useState(null); // null | 'create' | 'switch'
   const [testRenderError, setTestRenderError] = useState(false);
 
   const showNotification = useCallback((msg, type = 'success') => {
@@ -449,7 +452,7 @@ export default function App() {
   }, [activeProfileId, authLoading, navigateToRoute, profiles, route.name, route.profileId, showNotification]);
 
   // 4. Create new profile
-  const handleCreateProfile = async (profileName, cloneCurrent = false) => {
+  const handleCreateProfile = async (profileName, cloneCurrent = false, templateId = null) => {
     try {
       setSaveStatus('saving');
       const existingNames = new Set((profiles || []).map((p) => (p.profileName || '').trim()));
@@ -477,6 +480,10 @@ export default function App() {
           skills: activeProfile.skills,
           customSections: activeProfile.customSections,
           sectionOrder: activeProfile.sectionOrder,
+        };
+      } else if (templateId) {
+        baseData = {
+          templateId: resolveTemplateId(templateId),
         };
       }
 
@@ -507,8 +514,8 @@ export default function App() {
     }
   };
 
-  const handleCreateProfileAndRoute = async (profileName, cloneCurrent = false) => {
-    const profileId = await handleCreateProfile(profileName, cloneCurrent);
+  const handleCreateProfileAndRoute = async (profileName, cloneCurrent = false, templateId = null) => {
+    const profileId = await handleCreateProfile(profileName, cloneCurrent, templateId);
     if (profileId) navigateToRoute({ name: 'edit', profileId });
     return profileId;
   };
@@ -763,6 +770,28 @@ export default function App() {
     setIsDirty(true);
     setSaveStatus('idle');
     showUndoToast('Section order reset');
+  }, [updateHistoryFlags, showUndoToast]);
+
+  // 6c. Change template handler (preserves all content & keeps old PDF visible while recompiling)
+  const handleChangeTemplate = useCallback((nextTemplateId) => {
+    const resolvedId = resolveTemplateId(nextTemplateId);
+    const current = activeProfileRef.current;
+    if (!current || current.templateId === resolvedId) return;
+
+    historyManagerRef.current.pushDiscrete(current);
+    updateHistoryFlags();
+
+    const tpl = getTemplate(resolvedId);
+    setActiveProfile((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        templateId: resolvedId,
+      };
+    });
+    setIsDirty(true);
+    setSaveStatus('idle');
+    showUndoToast(`Switched to ${tpl.name}`);
   }, [updateHistoryFlags, showUndoToast]);
 
   // 6d. Section visibility toggle handler
@@ -1267,12 +1296,16 @@ export default function App() {
         onRedo={handleRedo}
         onRenameProfile={handleRenameProfile}
         onResetSectionOrder={handleResetSectionOrder}
+        activeTemplateName={getTemplate(activeProfile?.templateId).name}
+        onOpenTemplateGallery={() => setTemplateGalleryMode('switch')}
       />
 
       {route.name === 'edit' && (
         <EditorSubbar
           activeTitle={activeProfile?.profileName || 'Untitled Resume'}
           activeProfileId={activeProfileId}
+          templateId={activeProfile?.templateId || 'jake'}
+          onOpenTemplateGallery={() => setTemplateGalleryMode('switch')}
           onRenameProfile={handleRenameProfile}
           isGuest={mode === 'guest'}
           onOpenAuth={handleOpenAuth}
@@ -1301,6 +1334,8 @@ export default function App() {
           else if (dest === 'edit') activeProfileId && navigateToRoute({ name: 'edit', profileId: activeProfileId });
         }}
         onOpenImport={() => setShowImportModal(true)}
+        activeTemplateName={getTemplate(activeProfile?.templateId).name}
+        onOpenTemplateGallery={() => setTemplateGalleryMode('switch')}
         mode={mode}
         user={user}
         onOpenAuth={handleOpenAuth}
@@ -1352,6 +1387,7 @@ export default function App() {
               activeProfileId={activeProfileId}
               onOpenProfile={(profileId) => navigateToRoute({ name: 'edit', profileId })}
               onCreateProfile={handleCreateProfileAndRoute}
+              onOpenTemplateGallery={() => setTemplateGalleryMode('create')}
               onOpenImport={() => setShowImportModal(true)}
               onOpenAuth={handleOpenAuth}
               onRenameProfile={handleRenameProfile}
@@ -1843,6 +1879,26 @@ export default function App() {
             isOpen={showImportModal}
             onClose={() => setShowImportModal(false)}
             onImport={handleImportResume}
+          />
+        </React.Suspense>
+      )}
+
+      {templateGalleryMode && (
+        <React.Suspense fallback={null}>
+          <TemplateGalleryModal
+            isOpen={Boolean(templateGalleryMode)}
+            mode={templateGalleryMode}
+            currentTemplateId={activeProfile?.templateId || 'jake'}
+            onClose={() => setTemplateGalleryMode(null)}
+            onSelectTemplate={(selectedId) => {
+              const modeSnapshot = templateGalleryMode;
+              setTemplateGalleryMode(null);
+              if (modeSnapshot === 'switch') {
+                handleChangeTemplate(selectedId);
+              } else {
+                handleCreateProfileAndRoute('Untitled Resume', false, selectedId);
+              }
+            }}
           />
         </React.Suspense>
       )}
