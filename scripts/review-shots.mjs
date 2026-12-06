@@ -70,6 +70,7 @@ function buildSeedProfiles() {
 
   const secondary = createStarterProfile('alex.rivera@example.com', 'guest-review-2');
   secondary.profileName = 'Backend Engineer - Distributed Systems';
+  secondary.templateId = 'modern-sans';
   secondary.isFavorite = false;
   secondary.updatedAt = new Date(Date.now() - 86400_000 * 2).toISOString();
   secondary.basics.fullName = 'Alex Rivera';
@@ -148,7 +149,10 @@ const ALIAS_MAP = {
   customsections: ['editor-custom'],
   latex: ['editor-latex-preview'],
   pdf: ['editor-pdf-compiled', 'resume-page1', ...getAllTemplates().map((t) => `resume-${t.id}-page1`)],
-  mobile: ['landing-mobile', 'editor-mobile'],
+  mobile: ['landing-mobile', 'editor-mobile', 'template-gallery-mobile'],
+  gallery: ['template-gallery', 'template-gallery-mobile'],
+  switcher: ['editor-template-switcher'],
+  templates: ['template-gallery', 'template-gallery-mobile', 'editor-template-switcher', ...getAllTemplates().map((t) => `resume-${t.id}-page1`)],
   import: ['modal-import'],
   error: ['modal-compile-error'],
   undo: ['toast-undo'],
@@ -266,6 +270,25 @@ async function run() {
 
     const shouldRun = (id) => !onlyFilter || onlyFilter.has(id);
 
+    async function waitForGalleryImages(page) {
+      await page.locator('.jr-template-gallery-modal').waitFor({ state: 'visible', timeout: 5000 });
+      await page.evaluate(async () => {
+        const imgs = [...document.querySelectorAll('.jr-tpl-card-img')];
+        await Promise.all(
+          imgs.map((img) => {
+            img.loading = 'eager';
+            if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+            return new Promise((res) => {
+              img.addEventListener('load', res, { once: true });
+              img.addEventListener('error', res, { once: true });
+              setTimeout(res, 3000);
+            });
+          })
+        );
+      });
+      await page.waitForTimeout(250);
+    }
+
     async function saveShot(page, id, description, viewport, sourceComponent) {
       if (viewport.width <= 450) {
         const overflow = await page.evaluate(() => ({
@@ -363,9 +386,43 @@ async function run() {
       await saveShot(
         page,
         'dashboard',
-        'Resumes dashboard with 2 seeded guest resumes (shows ResumeMiniPreview as-is)',
+        'Resumes dashboard with 2 seeded guest resumes (shows ResumeMiniPreview variants)',
         VIEWPORT_DESKTOP,
         'client/src/components/ResumeDashboard.jsx'
+      );
+      await ctx.close();
+    }
+
+    // 3b. Template Gallery Modal (Desktop 1440x900)
+    if (shouldRun('template-gallery')) {
+      const ctx = await browser.newContext({ viewport: VIEWPORT_DESKTOP, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      await seedGuestPage(page, seedState, '#/resumes');
+      await page.getByRole('button', { name: /Create new resume/i }).first().click();
+      await waitForGalleryImages(page);
+      await saveShot(
+        page,
+        'template-gallery',
+        'Template Gallery modal opened from dashboard (desktop 1440x900)',
+        VIEWPORT_DESKTOP,
+        'client/src/components/TemplateGalleryModal.jsx'
+      );
+      await ctx.close();
+    }
+
+    // 3c. Template Gallery Modal (Mobile 390x844)
+    if (shouldRun('template-gallery-mobile')) {
+      const ctx = await browser.newContext({ viewport: VIEWPORT_MOBILE, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      await seedGuestPage(page, seedState, '#/resumes');
+      await page.getByRole('button', { name: /Create new resume/i }).first().click();
+      await waitForGalleryImages(page);
+      await saveShot(
+        page,
+        'template-gallery-mobile',
+        'Template Gallery modal on mobile viewport (390x844)',
+        VIEWPORT_MOBILE,
+        'client/src/components/TemplateGalleryModal.jsx'
       );
       await ctx.close();
     }
@@ -485,6 +542,25 @@ async function run() {
         );
       }
 
+      await ctx.close();
+    }
+
+    // 4c. Editor Template Switcher Open (Desktop 1440x900)
+    if (shouldRun('editor-template-switcher')) {
+      const ctx = await browser.newContext({ viewport: VIEWPORT_DESKTOP, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      await seedGuestPage(page, seedState, `#/edit/${primaryId}`, { autoCompile: false });
+      const switcherBtn = page.locator('.jr-subbar-template-btn').first();
+      await switcherBtn.waitFor({ state: 'visible', timeout: 5000 });
+      await switcherBtn.click();
+      await waitForGalleryImages(page);
+      await saveShot(
+        page,
+        'editor-template-switcher',
+        'Editor with Change template modal open showing current template highlighted',
+        VIEWPORT_DESKTOP,
+        'client/src/components/EditorSubbar.jsx, client/src/components/TemplateGalleryModal.jsx'
+      );
       await ctx.close();
     }
 

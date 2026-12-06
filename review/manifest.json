@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-06T05:52:36.739Z",
-  "totalFiles": 25,
-  "totalBytes": 4170362,
+  "generatedAt": "2026-12-06T06:25:01.475Z",
+  "totalFiles": 24,
+  "totalBytes": 4024658,
   "screenshots": [
     {
       "filename": "landing-hero.png",
       "description": "Landing page hero and Stageshow product showcase (desktop)",
       "viewport": "1440x900",
       "sourceComponent": "client/src/components/AuthModal.jsx, client/src/components/stageshow/StageshowProductHero.jsx",
-      "capturedAt": "2026-12-05T14:04:26.556Z",
+      "capturedAt": "2026-12-06T06:21:11.449Z",
       "sizeBytes": 177030
     },
     {
@@ -16,7 +16,7 @@
       "description": "Landing page 3-card Stageshow bento grid (desktop)",
       "viewport": "1440x900",
       "sourceComponent": "client/src/components/stageshow/StageshowBento.jsx",
-      "capturedAt": "2026-12-05T14:04:26.948Z",
+      "capturedAt": "2026-12-06T06:21:11.844Z",
       "sizeBytes": 190564
     },
     {
@@ -24,103 +24,127 @@
       "description": "Landing page on mobile viewport",
       "viewport": "390x844",
       "sourceComponent": "client/src/components/AuthModal.jsx",
-      "capturedAt": "2026-12-05T14:04:28.397Z",
-      "sizeBytes": 63566
+      "capturedAt": "2026-12-06T06:21:13.543Z",
+      "sizeBytes": 63778
     },
     {
       "filename": "dashboard.png",
-      "description": "Resumes dashboard with 2 seeded guest resumes (shows ResumeMiniPreview as-is)",
+      "description": "Resumes dashboard with 2 seeded guest resumes (shows ResumeMiniPreview variants)",
       "viewport": "1440x900",
       "sourceComponent": "client/src/components/ResumeDashboard.jsx",
-      "capturedAt": "2026-12-05T14:04:29.583Z",
-      "sizeBytes": 92992
+      "capturedAt": "2026-12-06T06:25:01.448Z",
+      "sizeBytes": 101629
+    },
+    {
+      "filename": "template-gallery.png",
+      "description": "Template Gallery modal opened from dashboard (desktop 1440x900)",
+      "viewport": "1440x900",
+      "sourceComponent": "client/src/components/TemplateGalleryModal.jsx",
+      "capturedAt": "2026-12-06T06:21:16.243Z",
+      "sizeBytes": 358769
+    },
+    {
+      "filename": "template-gallery-mobile.png",
+      "description": "Template Gallery modal on mobile viewport (390x844)",
+      "viewport": "390x844",
+      "sourceComponent": "client/src/components/TemplateGalleryModal.jsx",
+      "capturedAt": "2026-12-06T06:21:17.756Z",
+      "sizeBytes": 130731
     },
     {
       "filename": "editor-basics.png",
       "description": "Editor Basics form section",
       "viewport": "1440x1300",
       "sourceComponent": "client/src/components/LeftPanel/BasicsSection.jsx",
-      "capturedAt": "2026-12-05T14:04:31.011Z",
-      "sizeBytes": 96285
+      "capturedAt": "2026-12-06T06:21:19.222Z",
+      "sizeBytes": 98632
     },
     {
       "filename": "editor-education.png",
       "description": "Editor Education form section",
       "viewport": "1440x1300",
       "sourceComponent": "client/src/components/LeftPanel/EducationSection.jsx",
-      "capturedAt": "2026-12-05T14:04:31.335Z",
-      "sizeBytes": 101469
+      "capturedAt": "2026-12-06T06:21:19.585Z",
+      "sizeBytes": 103553
     },
     {
       "filename": "editor-experience.png",
       "description": "Editor Experience form section",
       "viewport": "1440x1300",
       "sourceComponent": "client/src/components/LeftPanel/ExperienceSection.jsx",
-      "capturedAt": "2026-12-05T14:04:31.661Z",
-      "sizeBytes": 117623
+      "capturedAt": "2026-12-06T06:21:19.903Z",
+      "sizeBytes": 120315
     },
     {
       "filename": "editor-projects.png",
       "description": "Editor Projects form section",
       "viewport": "1440x1300",
       "sourceComponent": "client/src/components/LeftPanel/ProjectsSection.jsx",
-      "capturedAt": "2026-12-05T14:04:31.997Z",
-      "sizeBytes": 119532
+      "capturedAt": "2026-12-06T06:21:20.217Z",
+      "sizeBytes": 122010
     },
     {
       "filename": "editor-skills.png",
       "description": "Editor Skills form section",
       "viewport": "1440x1300",
       "sourceComponent": "client/src/components/LeftPanel/SkillsSection.jsx",
-      "capturedAt": "2026-12-05T14:04:32.331Z",
-      "sizeBytes": 124557
+      "capturedAt": "2026-12-06T06:21:20.548Z",
+      "sizeBytes": 127143
     },
     {
       "filename": "editor-custom.png",
       "description": "Editor Custom Sections form",
       "viewport": "1440x1300",
       "sourceComponent": "client/src/components/LeftPanel/CustomSections.jsx",
-      "capturedAt": "2026-12-05T14:04:32.664Z",
-      "sizeBytes": 115960
+      "capturedAt": "2026-12-06T06:21:20.899Z",
+      "sizeBytes": 118778
     },
     {
       "filename": "editor-latex-preview.png",
       "description": "Full editor with LaTeX source preview tab open",
       "viewport": "1440x1300",
       "sourceComponent": "client/src/components/RightPanel/LatexPreview.jsx",
-      "capturedAt": "2026-12-05T14:04:33.052Z",
-      "sizeBytes": 244307
+      "capturedAt": "2026-12-06T06:21:21.318Z",
+      "sizeBytes": 246812
     },
     {
       "filename": "modal-import.png",
       "description": "Import Resume modal (JSON paste / AI prompt)",
       "viewport": "1440x900",
       "sourceComponent": "client/src/components/ImportResumeModal.jsx",
-      "capturedAt": "2026-12-05T14:04:34.750Z",
-      "sizeBytes": 184981
+      "capturedAt": "2026-12-06T06:21:22.856Z",
+      "sizeBytes": 187462
     },
     {
       "filename": "modal-compile-error.png",
       "description": "Compilation Error modal with fallback actions",
       "viewport": "1440x900",
       "sourceComponent": "client/src/components/CompilationErrorModal.jsx",
-      "capturedAt": "2026-12-05T14:04:35.585Z",
-      "sizeBytes": 153982
+      "capturedAt": "2026-12-06T06:21:23.690Z",
+      "sizeBytes": 156894
     },
     {
       "filename": "toast-undo.png",
       "description": "Undo toast after deleting an entry in the editor",
       "viewport": "1440x900",
       "sourceComponent": "client/src/components/UndoToast.jsx",
-      "capturedAt": "2026-12-05T14:04:36.444Z",
-      "sizeBytes": 78481
+      "capturedAt": "2026-12-06T06:21:24.552Z",
+      "sizeBytes": 80398
+    },
+    {
+      "filename": "editor-template-switcher.png",
+      "description": "Editor with Change template modal open showing current template highlighted",
+      "viewport": "1440x900",
+      "sourceComponent": "client/src/components/EditorSubbar.jsx, client/src/components/TemplateGalleryModal.jsx",
+      "capturedAt": "2026-12-06T06:21:26.085Z",
+      "sizeBytes": 386211
     },
     {
       "filename": "editor-mobile.png",
       "description": "Editor Experience section on mobile viewport",
       "viewport": "390x844",
       "sourceComponent": "client/src/App.jsx, client/src/components/EditorStepper.jsx",
-      "capturedAt": "2026-12-05T14:04:37.937Z",
+      "capturedAt": "2026-12-06T06:21:27.748Z",
       "sizeBytes": 53576
     },
     {
@@ -128,7 +152,7 @@
       "description": "Compiled Jake's Resume PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/utils/latexGenerator.js",
-      "capturedAt": "2026-12-05T14:04:59.408Z",
+      "capturedAt": "2026-12-06T06:21:48.155Z",
       "sizeBytes": 137022
     },
     {
@@ -136,15 +160,15 @@
       "description": "Full editor with compiled PDF visible in preview pane (rasterized page 1)",
       "viewport": "1440x1300",
       "sourceComponent": "client/src/components/RightPanel/PdfPreviewPlaceholder.jsx",
-      "capturedAt": "2026-12-05T14:05:22.579Z",
-      "sizeBytes": 189524
+      "capturedAt": "2026-12-06T06:22:12.344Z",
+      "sizeBytes": 191093
     },
     {
       "filename": "resume-jake-page1.png",
       "description": "Compiled Jake's Resume (jake) PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/jake/index.js",
-      "capturedAt": "2026-12-05T15:47:16.348Z",
+      "capturedAt": "2026-12-06T06:22:38.205Z",
       "sizeBytes": 206349
     },
     {
@@ -152,7 +176,7 @@
       "description": "Compiled Palatino Classic (classic-serif) PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/classic-serif/index.js",
-      "capturedAt": "2026-12-05T15:48:05.765Z",
+      "capturedAt": "2026-12-06T06:23:08.149Z",
       "sizeBytes": 243424
     },
     {
@@ -160,7 +184,7 @@
       "description": "Compiled Modern Sans (modern-sans) PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/modern-sans/index.js",
-      "capturedAt": "2026-12-06T05:52:07.684Z",
+      "capturedAt": "2026-12-06T06:23:37.407Z",
       "sizeBytes": 232971
     },
     {
@@ -168,40 +192,8 @@
       "description": "Compiled Executive Compact (compact-dense) PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/compact-dense/index.js",
-      "capturedAt": "2026-12-05T15:49:49.649Z",
+      "capturedAt": "2026-12-06T06:24:07.446Z",
       "sizeBytes": 189514
-    },
-    {
-      "filename": "resume-jake-dense-page1.png",
-      "description": "Compiled Jake's Resume (jake) dense resume PDF page 1 (1 page(s))",
-      "viewport": "A4/Letter (~1082x1400)",
-      "sourceComponent": "client/src/templates/jake/index.js",
-      "capturedAt": "2026-12-05T15:47:39.402Z",
-      "sizeBytes": 251465
-    },
-    {
-      "filename": "resume-classic-serif-dense-page1.png",
-      "description": "Compiled Palatino Classic (classic-serif) dense resume PDF page 1 (1 page(s))",
-      "viewport": "A4/Letter (~1082x1400)",
-      "sourceComponent": "client/src/templates/classic-serif/index.js",
-      "capturedAt": "2026-12-05T15:48:32.514Z",
-      "sizeBytes": 295556
-    },
-    {
-      "filename": "resume-modern-sans-dense-page1.png",
-      "description": "Compiled Modern Sans (modern-sans) dense resume PDF page 1 (1 page(s))",
-      "viewport": "A4/Letter (~1082x1400)",
-      "sourceComponent": "client/src/templates/modern-sans/index.js",
-      "capturedAt": "2026-12-06T05:52:36.739Z",
-      "sizeBytes": 282061
-    },
-    {
-      "filename": "resume-compact-dense-dense-page1.png",
-      "description": "Compiled Executive Compact (compact-dense) dense resume PDF page 1 (1 page(s))",
-      "viewport": "A4/Letter (~1082x1400)",
-      "sourceComponent": "client/src/templates/compact-dense/index.js",
-      "capturedAt": "2026-12-05T15:50:16.719Z",
-      "sizeBytes": 227571
     }
   ]
 }
