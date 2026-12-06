@@ -81,7 +81,7 @@ export const modernSansTemplate = {
 
 \\usepackage[utf8]{inputenc}
 \\usepackage[T1]{fontenc}
-\\usepackage[scaled=0.96]{helvet}
+\\usepackage[scale=0.96]{tgheros}
 \\renewcommand{\\familydefault}{\\sfdefault}
 \\usepackage[letterpaper,margin=0.55in,top=0.5in,bottom=0.5in]{geometry}
 \\usepackage[usenames,dvipsnames]{xcolor}

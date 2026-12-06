@@ -9,6 +9,7 @@ import {
 } from './registry.js';
 import { createStarterProfile } from '../utils/starterProfile.js';
 import { normalizeProfile, serializeProfile } from '../utils/bulletHelper.js';
+import { KERNING_STRESS_PROFILE, KERNING_STRESS_TOKENS } from './sampleProfile.js';
 import { ALLOWED_TEMPLATE_IDS, sanitizeTemplateId } from '../../../server/src/constants/templates.js';
 
 console.log('🧪 Starting Template Registry & Data Model Test Suite...');
@@ -56,5 +57,40 @@ assert.equal(normalizedBad.templateId, 'jake');
 
 const serializedBad = serializeProfile({ profileName: 'Bad', templateId: 'invalid-template' });
 assert.equal(serializedBad.templateId, 'jake');
+
+// 4. Kerning stress profile font package & ATS token generation (no compile)
+const expectedFontDirectives = {
+  jake: {
+    mustInclude: ['\\documentclass[letterpaper,11pt]{article}', '\\input{glyphtounicode}'],
+    mustExclude: ['\\usepackage{mathpazo}', '\\usepackage{mathptmx}', 'helvet', 'tgheros'],
+  },
+  'classic-serif': {
+    mustInclude: ['\\usepackage{mathpazo}', '\\pdfgentounicode=1'],
+    mustExclude: ['helvet', 'tgheros', '\\usepackage{mathptmx}'],
+  },
+  'modern-sans': {
+    mustInclude: ['\\usepackage[scale=0.96]{tgheros}', '\\renewcommand{\\familydefault}{\\sfdefault}', '\\pdfgentounicode=1'],
+    mustExclude: ['{helvet}', '\\usepackage{mathpazo}', '\\usepackage{mathptmx}'],
+  },
+  'compact-dense': {
+    mustInclude: ['\\usepackage{mathptmx}', '\\pdfgentounicode=1'],
+    mustExclude: ['helvet', 'tgheros', '\\usepackage{mathpazo}'],
+  },
+};
+
+for (const tpl of all) {
+  const tex = tpl.generate({ ...KERNING_STRESS_PROFILE, templateId: tpl.id });
+  const rule = expectedFontDirectives[tpl.id];
+  assert.ok(rule, `Missing font package assertion rule for ${tpl.id}`);
+  for (const snippet of rule.mustInclude) {
+    assert.ok(tex.includes(snippet), `[${tpl.id}] .tex must include "${snippet}"`);
+  }
+  for (const forbidden of rule.mustExclude) {
+    assert.ok(!tex.includes(forbidden), `[${tpl.id}] .tex must not include "${forbidden}"`);
+  }
+  for (const token of KERNING_STRESS_TOKENS) {
+    assert.ok(tex.includes(token), `[${tpl.id}] .tex for stress profile must include token "${token}"`);
+  }
+}
 
 console.log('✅ Template registry, fallback, and data model defaults passed.');

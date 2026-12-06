@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T15:50:25.417Z",
+  "generatedAt": "2026-12-06T05:52:36.739Z",
   "totalFiles": 25,
-  "totalBytes": 4182254,
+  "totalBytes": 4170362,
   "screenshots": [
     {
       "filename": "landing-hero.png",
@@ -160,8 +160,8 @@
       "description": "Compiled Modern Sans (modern-sans) PDF page 1 rasterized via sips",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/modern-sans/index.js",
-      "capturedAt": "2026-12-05T15:48:57.125Z",
-      "sizeBytes": 238429
+      "capturedAt": "2026-12-06T05:52:07.684Z",
+      "sizeBytes": 232971
     },
     {
       "filename": "resume-compact-dense-page1.png",
@@ -192,8 +192,8 @@
       "description": "Compiled Modern Sans (modern-sans) dense resume PDF page 1 (1 page(s))",
       "viewport": "A4/Letter (~1082x1400)",
       "sourceComponent": "client/src/templates/modern-sans/index.js",
-      "capturedAt": "2026-12-05T15:49:22.594Z",
-      "sizeBytes": 288495
+      "capturedAt": "2026-12-06T05:52:36.739Z",
+      "sizeBytes": 282061
     },
     {
       "filename": "resume-compact-dense-dense-page1.png",

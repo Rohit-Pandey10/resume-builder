@@ -150,3 +150,121 @@ export const DENSE_SAMPLE_PROFILE = {
     { category: 'Core Concepts', items: ['Distributed Consensus', 'Storage Engines', 'eBPF', 'Observability'], enabled: true },
   ],
 };
+
+/**
+ * Expected intact tokens for the ATS kerning stress check.
+ * Includes uppercase/lowercase pairs prone to TeX font kerning splits (Yo, To, Ty, Va, Wa, AV, Vo, AW, etc.).
+ */
+export const KERNING_STRESS_TOKENS = [
+  'New',
+  'York',
+  'Tokyo',
+  'Young',
+  'Yosemite',
+  'Toyota',
+  'Waymo',
+  'Wolfram',
+  'Vox',
+  'AWS',
+  'Typescript',
+  'Python',
+  'Tableau',
+  'Yahoo',
+  'Yoga',
+  'To',
+  'Ty',
+  'Va',
+  'Wa',
+  'AV',
+  'Tyler',
+  'Vance',
+  'Valley',
+  'Waterloo',
+  'WolframVault',
+];
+
+/**
+ * Kerning stress profile used to detect word splitting during ATS PDF text extraction.
+ */
+export const KERNING_STRESS_PROFILE = {
+  profileName: 'ATS Kerning Stress Profile',
+  sectionOrder: ['education', 'experience', 'projects', 'skills', 'customSections'],
+  basics: {
+    fullName: 'Tyler Vance',
+    email: 'tyler.vance@yahoo.com',
+    phone: '+1 (415) 555-0192',
+    location: 'New York, NY',
+    linkedinUrl: 'https://www.linkedin.com/in/tyler-vance',
+    githubUrl: 'https://github.com/tyler-vance',
+    portfolioUrl: 'https://waymo-labs.dev',
+  },
+  education: [
+    {
+      institution: 'University of Tokyo & Yosemite Valley Institute',
+      degree: 'B.S. in Applied Physics To Systems',
+      location: 'Tokyo, Japan',
+      startDate: 'Sep 2018',
+      endDate: 'May 2022',
+      gpa: '3.9 / 4.0',
+      enabled: true,
+    },
+  ],
+  experience: [
+    {
+      company: 'Waymo',
+      role: 'Senior Systems Engineer',
+      location: 'New York, NY',
+      startDate: 'Jun 2023',
+      endDate: 'Present',
+      enabled: true,
+      bullets: [
+        { text: 'Built Toyota AV telemetry pipelines in Typescript and Python deployed on AWS.', enabled: true },
+        { text: 'Integrated Wolfram symbolic solvers with Tableau dashboards for Young researchers.', enabled: true },
+      ],
+    },
+    {
+      company: 'Vox Media',
+      role: 'Platform Engineer',
+      location: 'Waterloo, WA',
+      startDate: 'Jul 2021',
+      endDate: 'May 2023',
+      enabled: true,
+      bullets: [
+        { text: 'Migrated Yahoo search microservices To edge clusters, optimizing Ty and Va rendering.', enabled: true },
+        { text: 'Launched Yoga studio scheduling APIs serving AV and Wa partner hubs.', enabled: true },
+      ],
+    },
+  ],
+  projects: [
+    {
+      title: 'WolframVault',
+      techStack: ['Typescript', 'Python', 'AWS', 'Tableau'],
+      link: 'https://github.com/tyler-vance/wolframvault',
+      enabled: true,
+      bullets: [
+        { text: 'Automated Tokyo To New York transit analytics using Waymo and Toyota sensor feeds.', enabled: true },
+      ],
+    },
+  ],
+  skills: [
+    { category: 'Languages', items: ['Typescript', 'Python', 'Wolfram', 'Wa'], enabled: true },
+    { category: 'Platforms', items: ['AWS', 'Tableau', 'Yahoo', 'Vox'], enabled: true },
+  ],
+  customSections: [
+    {
+      sectionTitle: 'Community & Workshops',
+      enabled: true,
+      items: [
+        {
+          title: 'Young Engineers Yoga & AV Forum',
+          subtitle: 'Yosemite Valley Chapter',
+          date: 'Jan 2022 - May 2023',
+          bullets: [
+            { text: 'Hosted workshops To compare Waymo, Toyota, and Vox tooling in New York and Tokyo.', enabled: true },
+          ],
+          enabled: true,
+        },
+      ],
+    },
+  ],
+};
