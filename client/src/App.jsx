@@ -8,6 +8,7 @@ import AuthModal from './components/AuthModal';
 import Drawer from './components/Drawer';
 import EditorSubbar from './components/EditorSubbar';
 import ResumeDashboard from './components/ResumeDashboard';
+import TemplatesPage from './components/TemplatesPage';
 import EditorStepper from './components/EditorStepper';
 import EditorSectionCard from './components/EditorSectionCard';
 import BasicsSection from './components/LeftPanel/BasicsSection';
@@ -58,6 +59,7 @@ const Code2 = Code;
 function parseHashRoute(hash = window.location.hash) {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'resumes') return { name: 'resumes' };
+  if (parts[0] === 'templates') return { name: 'templates' };
   if (parts[0] === 'edit' && parts[1]) return { name: 'edit', profileId: decodeURIComponent(parts[1]) };
   return { name: 'landing' };
 }
@@ -65,6 +67,7 @@ function parseHashRoute(hash = window.location.hash) {
 function routeHash(route) {
   if (route.name === 'edit' && route.profileId) return `#/edit/${encodeURIComponent(route.profileId)}`;
   if (route.name === 'resumes') return '#/resumes';
+  if (route.name === 'templates') return '#/templates';
   return '#/';
 }
 
@@ -121,7 +124,7 @@ export default function App() {
   useEffect(() => {
     if (authLoading) return;
     const hasAuth = Boolean(user || mode === 'guest');
-    if (!hasAuth && route.name !== 'landing') {
+    if (!hasAuth && route.name !== 'landing' && route.name !== 'templates') {
       window.history.replaceState({}, '', '#/');
       setRoute({ name: 'landing' });
     }
@@ -137,6 +140,8 @@ export default function App() {
       document.title = "JakeResume - Build a resume in the Jake's Resume format";
     } else if (route.name === 'resumes') {
       document.title = 'JakeResume - Your resumes';
+    } else if (route.name === 'templates') {
+      document.title = 'JakeResume - Resume templates';
     } else if (route.name === 'edit') {
       const titleName = activeProfile?.profileName?.trim() || 'Untitled resume';
       document.title = `JakeResume - ${titleName}`;
@@ -369,7 +374,7 @@ export default function App() {
       } else if (!hasSession && isMounted) {
         setUser(null);
         setModeState(null);
-        if (requested.name !== 'landing') {
+        if (requested.name !== 'landing' && requested.name !== 'templates') {
           window.history.replaceState({}, '', '#/');
           setRoute({ name: 'landing' });
         }
@@ -452,7 +457,8 @@ export default function App() {
   }, [activeProfileId, authLoading, navigateToRoute, profiles, route.name, route.profileId, showNotification]);
 
   // 4. Create new profile
-  const handleCreateProfile = async (profileName, cloneCurrent = false, templateId = null) => {
+  const handleCreateProfile = async (profileName, cloneCurrent = false, templateId = null, storeOverride = null) => {
+    const activeStore = storeOverride || profileStore;
     try {
       setSaveStatus('saving');
       const existingNames = new Set((profiles || []).map((p) => (p.profileName || '').trim()));
@@ -487,14 +493,13 @@ export default function App() {
         };
       }
 
-      const res = await profileStore.create({
+      const res = await activeStore.create({
         profileName: effectiveName,
         ...baseData,
       });
 
       const newDoc = res.data;
-      const updatedList = [newDoc, ...profiles];
-      setProfiles(updatedList);
+      setProfiles((prev) => [newDoc, ...(prev || [])]);
       setActiveProfileId(newDoc._id);
       setActiveProfile(normalizeProfile(newDoc));
       setIsDirty(false);
@@ -514,8 +519,8 @@ export default function App() {
     }
   };
 
-  const handleCreateProfileAndRoute = async (profileName, cloneCurrent = false, templateId = null) => {
-    const profileId = await handleCreateProfile(profileName, cloneCurrent, templateId);
+  const handleCreateProfileAndRoute = async (profileName, cloneCurrent = false, templateId = null, storeOverride = null) => {
+    const profileId = await handleCreateProfile(profileName, cloneCurrent, templateId, storeOverride);
     if (profileId) navigateToRoute({ name: 'edit', profileId });
     return profileId;
   };
@@ -912,7 +917,7 @@ export default function App() {
     }
   };
 
-  const handleContinueAsGuest = async () => {
+  const handleContinueAsGuest = async ({ skipNavigate = false } = {}) => {
     try {
       await localStore.probeStorage();
     } catch (error) {
@@ -929,7 +934,29 @@ export default function App() {
     const existingProfiles = await localStore.list();
     const hadProfiles = (existingProfiles.data || []).length > 0;
     const list = await loadProfiles(localStore);
-    navigateToRoute(hadProfiles ? { name: 'resumes' } : { name: 'edit', profileId: list[0]?._id });
+    if (!skipNavigate) {
+      navigateToRoute(hadProfiles ? { name: 'resumes' } : { name: 'edit', profileId: list[0]?._id });
+    }
+    return list;
+  };
+
+  const handleUseTemplateFromGallery = async (templateId) => {
+    let storeOverride = null;
+    if (!user && mode !== 'guest') {
+      try {
+        await handleContinueAsGuest({ skipNavigate: true });
+        storeOverride = localStore;
+      } catch {
+        return;
+      }
+    }
+    await handleCreateProfileAndRoute('Untitled Resume', false, templateId, storeOverride);
+  };
+
+  const handleApplyTemplateToCurrent = (templateId) => {
+    if (!activeProfile) return;
+    handleChangeTemplate(templateId);
+    navigateToRoute({ name: 'edit', profileId: activeProfile._id });
   };
 
   const clearWorkspaceState = () => {
@@ -1228,7 +1255,7 @@ export default function App() {
 
 
   // Deep links loading screen
-  if (authLoading && route.name !== 'landing') {
+  if (authLoading && route.name !== 'landing' && route.name !== 'templates') {
     return (
       <div
         className="min-h-screen flex flex-col items-center justify-center gap-3"
@@ -1243,7 +1270,7 @@ export default function App() {
   }
 
   // Deep links unauthenticated guard (redirect in progress)
-  if (!user && mode !== 'guest' && route.name !== 'landing') {
+  if (!user && mode !== 'guest' && route.name !== 'landing' && route.name !== 'templates') {
     return null;
   }
 
@@ -1331,6 +1358,7 @@ export default function App() {
         onNavigate={(dest) => {
           if (dest === 'landing') navigateToRoute({ name: 'landing' });
           else if (dest === 'resumes') navigateToRoute({ name: 'resumes' });
+          else if (dest === 'templates') navigateToRoute({ name: 'templates' });
           else if (dest === 'edit') activeProfileId && navigateToRoute({ name: 'edit', profileId: activeProfileId });
         }}
         onOpenImport={() => setShowImportModal(true)}
@@ -1380,14 +1408,25 @@ export default function App() {
         </div>
       ) : (
         <div className="jr-app-body w-full flex-1 min-h-0 overflow-hidden">
-          {route.name === 'resumes' ? (
+          {route.name === 'templates' ? (
+            <TemplatesPage
+              mode={mode}
+              profiles={profiles}
+              activeProfile={activeProfile}
+              onUseTemplate={handleUseTemplateFromGallery}
+              onApplyToCurrent={handleApplyTemplateToCurrent}
+              onGoResumes={() => navigateToRoute({ name: 'resumes' })}
+            />
+          ) : route.name === 'resumes' ? (
             <ResumeDashboard
               profiles={profiles}
               mode={mode}
               activeProfileId={activeProfileId}
               onOpenProfile={(profileId) => navigateToRoute({ name: 'edit', profileId })}
               onCreateProfile={handleCreateProfileAndRoute}
+              onUseTemplate={handleUseTemplateFromGallery}
               onOpenTemplateGallery={() => setTemplateGalleryMode('create')}
+              onOpenTemplatesPage={() => navigateToRoute({ name: 'templates' })}
               onOpenImport={() => setShowImportModal(true)}
               onOpenAuth={handleOpenAuth}
               onRenameProfile={handleRenameProfile}

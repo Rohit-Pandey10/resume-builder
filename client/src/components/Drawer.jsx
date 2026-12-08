@@ -193,6 +193,20 @@ export default function Drawer({
             )}
           </a>
 
+          {/* Templates */}
+          <a
+            href="#/templates"
+            className={`jr-app-drawer-item${route === 'templates' ? ' is-active' : ''}`}
+            aria-current={route === 'templates' ? 'page' : undefined}
+            onClick={() => {
+              onNavigate?.('templates');
+              onClose?.();
+            }}
+          >
+            <Layers size={18} />
+            <span>Templates</span>
+          </a>
+
           {/* Build / Editor */}
           {hasBuildResume ? (
             <a

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { clsx } from 'clsx';
-import { Check, X } from './icons';
-import { Badge, Button, IconButton } from './primitives';
+import { X } from './icons';
+import { IconButton } from './primitives';
+import TemplateCard from './TemplateCard';
 import { getAllTemplates, resolveTemplateId } from '../templates/registry';
 
 /**
@@ -105,58 +105,13 @@ export default function TemplateGalleryModal({
             {templates.map((tpl) => {
               const isCurrent = isSwitch && tpl.id === activeId;
               return (
-                <article
+                <TemplateCard
                   key={tpl.id}
-                  className={clsx('jr-tpl-card', isCurrent && 'is-current')}
-                >
-                  <div className="jr-tpl-thumb-wrap">
-                    <img
-                      src={tpl.thumbnail}
-                      alt={`${tpl.name} resume template preview`}
-                      width={600}
-                      height={776}
-                      loading="lazy"
-                      decoding="async"
-                      className="jr-tpl-card-img"
-                    />
-                  </div>
-
-                  <div className="jr-tpl-card-body">
-                    <div className="jr-tpl-card-head">
-                      <h3 className="jr-tpl-card-name">{tpl.name}</h3>
-                      {isCurrent && (
-                        <Badge variant="accent">Current</Badge>
-                      )}
-                    </div>
-
-                    <p className="jr-tpl-card-desc">{tpl.description}</p>
-
-                    <div className="jr-tpl-card-tags" aria-label="Template tags">
-                      {(tpl.tags || []).slice(0, 3).map((tag) => (
-                        <Badge key={tag}>{tag}</Badge>
-                      ))}
-                    </div>
-
-                    <div className="jr-tpl-card-actions">
-                      <Button
-                        variant={isCurrent ? 'secondary' : 'primary'}
-                        size="sm"
-                        disabled={isCurrent}
-                        className="w-full"
-                        onClick={() => onSelectTemplate?.(tpl.id)}
-                      >
-                        {isCurrent ? (
-                          <>
-                            <Check size={14} />
-                            <span>Current template</span>
-                          </>
-                        ) : (
-                          <span>Use this template</span>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                </article>
+                  template={tpl}
+                  isCurrent={isCurrent}
+                  disablePrimary={isCurrent}
+                  onUse={onSelectTemplate}
+                />
               );
             })}
           </div>

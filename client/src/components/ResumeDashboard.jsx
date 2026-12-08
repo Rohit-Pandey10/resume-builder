@@ -12,9 +12,10 @@ import {
   X,
 } from './icons';
 import { Button, Card, IconButton, MenuItem } from './primitives';
+import TemplateCard from './TemplateCard';
 import { completion } from '../utils/completion';
 import { normalizeProfile } from '../utils/bulletHelper';
-import { getTemplate } from '../templates/registry';
+import { getAllTemplates, getTemplate } from '../templates/registry';
 
 function relativeUpdatedAt(value) {
   if (!value) return null;
@@ -390,7 +391,9 @@ export default function ResumeDashboard({
   _activeProfileId,
   onOpenProfile,
   onCreateProfile,
+  onUseTemplate,
   onOpenTemplateGallery,
+  onOpenTemplatesPage,
   onOpenImport,
   onOpenAuth,
   onRenameProfile,
@@ -670,6 +673,49 @@ export default function ResumeDashboard({
             </section>
           )}
         </>
+      )}
+
+      {!loading && (
+        <section className="jr-dashboard-templates-section" aria-labelledby="dashboard-templates-heading">
+          <div className="jr-dashboard-templates-head">
+            <div>
+              <h2 id="dashboard-templates-heading">Templates</h2>
+              <p>Start a new resume from any ATS-friendly LaTeX layout.</p>
+            </div>
+            <a
+              href="#/templates"
+              className="jr-dashboard-templates-link"
+              onClick={(e) => {
+                if (onOpenTemplatesPage) {
+                  e.preventDefault();
+                  onOpenTemplatesPage();
+                }
+              }}
+            >
+              Browse all templates →
+            </a>
+          </div>
+          <div className="jr-dashboard-templates-grid">
+            {getAllTemplates().map((tpl) => (
+              <TemplateCard
+                key={tpl.id}
+                template={tpl}
+                compact
+                actionLabel="Use template"
+                disablePrimary={!canCreate}
+                disabledReason={!canCreate ? 'Resume limit reached' : undefined}
+                onUse={(tplId) => {
+                  if (!canCreate) return;
+                  if (onUseTemplate) {
+                    onUseTemplate(tplId);
+                  } else {
+                    onOpenTemplateGallery?.();
+                  }
+                }}
+              />
+            ))}
+          </div>
+        </section>
       )}
 
       </div>

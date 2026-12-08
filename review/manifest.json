@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-08T06:20:20.528Z",
+  "generatedAt": "2026-12-08T06:41:59.282Z",
   "totalFiles": 24,
-  "totalBytes": 4024974,
+  "totalBytes": 4098326,
   "screenshots": [
     {
       "filename": "landing-hero.png",
@@ -32,8 +32,8 @@
       "description": "Resumes dashboard with 2 seeded guest resumes (shows ResumeMiniPreview variants)",
       "viewport": "1440x900",
       "sourceComponent": "client/src/components/ResumeDashboard.jsx",
-      "capturedAt": "2026-12-08T06:20:20.510Z",
-      "sizeBytes": 101945
+      "capturedAt": "2026-12-08T06:41:59.264Z",
+      "sizeBytes": 175297
     },
     {
       "filename": "template-gallery.png",

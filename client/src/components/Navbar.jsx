@@ -144,6 +144,13 @@ export default function Navbar({
             >
               Resumes
             </a>
+            <a
+              href="#/templates"
+              className={`jr-nav-link${route === 'templates' ? ' is-active' : ''}`}
+              aria-current={route === 'templates' ? 'page' : undefined}
+            >
+              Templates
+            </a>
             {buildHref ? (
               <a
                 href={buildHref}

@@ -2627,12 +2627,102 @@
   gap: 6px;
 }
 .jr-tpl-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-top: auto;
   padding-top: 6px;
 }
 
+/* ── Dedicated Templates Page (#/templates) & Dashboard Section ── */
+.jr-templates-page-sub {
+  margin: 6px 0 0;
+  font: 400 14.5px/21px var(--font-ui);
+  color: var(--ink-600);
+}
+.jr-tpl-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.jr-tpl-page-grid .jr-tpl-thumb-wrap {
+  max-height: 360px;
+}
+
+.jr-dashboard-templates-section {
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.jr-dashboard-templates-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.jr-dashboard-templates-head h2 {
+  margin: 0;
+  font: 600 22px/28px var(--font-display);
+  color: var(--ink-900);
+  letter-spacing: -0.015em;
+}
+.jr-dashboard-templates-head p {
+  margin: 4px 0 0;
+  font: 400 13.5px/19px var(--font-ui);
+  color: var(--ink-600);
+}
+.jr-dashboard-templates-link {
+  font: 500 13.5px/18px var(--font-ui);
+  color: var(--accent-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.jr-dashboard-templates-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+.jr-dashboard-templates-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.jr-tpl-card.is-compact .jr-tpl-thumb-wrap {
+  max-height: 220px;
+}
+.jr-tpl-card.is-compact .jr-tpl-card-body {
+  padding: 12px 14px 14px;
+  gap: 6px;
+}
+.jr-tpl-card.is-compact .jr-tpl-card-name {
+  font-size: 14px;
+  line-height: 18px;
+}
+.jr-tpl-card.is-compact .jr-tpl-card-desc {
+  font-size: 12px;
+  line-height: 16.5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 1023px) {
+  .jr-dashboard-templates-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 639px) {
-  .jr-tpl-grid {
+  .jr-tpl-grid,
+  .jr-tpl-page-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jr-dashboard-templates-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .jr-dashboard-templates-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .jr-tpl-modal-header {
