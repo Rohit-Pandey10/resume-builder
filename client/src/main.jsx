@@ -8,8 +8,7 @@ import './index.css';
 const CANONICAL_HOST = 'jake-resume-builder10.vercel.app';
 if (
   typeof window !== 'undefined' &&
-  window.location.hostname.endsWith('.vercel.app') &&
-  window.location.hostname !== CANONICAL_HOST
+  window.location.hostname === 'resume-builder.vercel.app'
 ) {
   window.location.replace(`https://${CANONICAL_HOST}${window.location.pathname}${window.location.search}${window.location.hash}`);
 }
