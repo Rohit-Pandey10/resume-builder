@@ -9,6 +9,7 @@ import {
   Trash,
   PencilSimpleLine,
   BookmarkSimple,
+  X,
 } from './icons';
 import { Button, Card, IconButton, MenuItem } from './primitives';
 import { completion } from '../utils/completion';
@@ -449,6 +450,22 @@ export default function ResumeDashboard({
 
   const [profileToDelete, setProfileToDelete] = useState(null);
   const [activeMenuId, setActiveMenuId] = useState(null);
+  const [guestNoticeDismissed, setGuestNoticeDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem('jakeresume:guestNoticeDismissed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleDismissGuestNotice = () => {
+    setGuestNoticeDismissed(true);
+    try {
+      window.localStorage.setItem('jakeresume:guestNoticeDismissed', 'true');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   useEffect(() => {
     if (!activeMenuId) return;
@@ -510,15 +527,26 @@ export default function ResumeDashboard({
           </div>
         </div>
 
-        {mode === 'guest' && (
+        {mode === 'guest' && !guestNoticeDismissed && (
           <div className="jr-dashboard-guest-notice" role="status">
             <div className="jr-dashboard-guest-notice-text">
               <Info size={18} weight="fill" />
               <span>Guest mode: resumes are saved in this browser only.</span>
             </div>
-            <button type="button" className="jr-guest-notice-signin" onClick={onOpenAuth}>
-              Sign in with Google
-            </button>
+            <div className="jr-dashboard-guest-notice-actions">
+              <button type="button" className="jr-guest-notice-signin" onClick={onOpenAuth}>
+                Sign in with Google
+              </button>
+              <button
+                type="button"
+                className="jr-guest-notice-dismiss"
+                onClick={handleDismissGuestNotice}
+                aria-label="Dismiss guest mode notice"
+                title="Dismiss"
+              >
+                <X size={15} />
+              </button>
+            </div>
           </div>
         )}
 
