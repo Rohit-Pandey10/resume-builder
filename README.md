@@ -2,6 +2,8 @@
 
 A clean, distraction-free resume builder based on the classic Jake's Resume single-column LaTeX format.
 
+**Live App:** [jake-resume-builder10.vercel.app](https://jake-resume-builder10.vercel.app)
+
 ![JakeResume Preview](client/public/og-image.jpg)
 
 ## Features
