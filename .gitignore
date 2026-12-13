@@ -51,3 +51,15 @@ Thumbs.db
 # Editor
 .vscode/settings.json
 .idea/
+
+# Agent / process / scratch files
+graphify-out/
+review-output/
+DEVSTATE*.md
+DEV_STATE*.md
+GEMINI*
+CLAUDE*
+AGENTS*
+.agent*
+bundle-stats.html
+artifacts/
